@@ -1,0 +1,27 @@
+name: Public employer recheck
+on:
+  push:
+    branches: [audit-public-recheck-1157]
+    paths: ['.github/workflows/recheck.yml','recheck.py']
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Review public careers links
+        run: |
+          if test -f recheck.py; then
+            python3 recheck.py
+          else
+            python3 - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open("audit/all.csv")))
+          print(sum(not r["endpoint"] for r in rows))
+          PY
+          fi
