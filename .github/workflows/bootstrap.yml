@@ -1,0 +1,34 @@
+name: One-time employer route bootstrap
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bootstrap.yml'
+      - 'bootstrap_registry.py'
+permissions:
+  contents: read
+concurrency:
+  group: employer-bootstrap
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile bootstrap_registry.py
+      - run: python bootstrap_registry.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: employer-bootstrap-${{ github.run_id }}
+          path: bootstrap_out/
+          retention-days: 30
+      - run: cat bootstrap_out/summary.json >> "$GITHUB_STEP_SUMMARY"
