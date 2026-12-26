@@ -1,0 +1,65 @@
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+from datetime import date
+from urllib.error import HTTPError
+
+import boards
+import sweep
+
+
+class Tests(unittest.TestCase):
+    def test_roster(self):
+        rows = sweep.roster()
+        self.assertEqual(len({r['employer_id'] for r in rows}),1549)
+        self.assertEqual([r['employer_id'] for r in rows],
+                         [r['employer_id'] for r in sweep.read('employers_public_v4.csv')])
+
+    def test_region(self):
+        for v in ['Toronto, ON', 'Canada - Remote','Whitby','Remote, Ontario']:
+            self.assertTrue(sweep.target(v))
+        for v in ['Vancouver, Canada', 'Remote US','Remote, CA','Montreal']:
+            self.assertFalse(sweep.target(v))
+
+    def test_authority(self):
+        for v in ['Execute trades','Recommend pricing decisions','Support investment committee decisions']:
+            self.assertTrue(sweep.evidence('Treasury',v))
+        for v in ['Prepare reports','Support treasury systems','Attend trading seminars']:
+            self.assertFalse(sweep.evidence('Treasury',v))
+        self.assertFalse(sweep.evidence('IT','Lead systems migration'))
+
+    @patch('boards.time.sleep')
+    @patch('boards.urlopen')
+    def test_retry(self, fetch, sleep):
+        fetch.side_effect = HTTPError('https://example.org',503,'busy',{},None)
+        with self.assertRaises(HTTPError):
+            boards.get('https://example.org')
+        self.assertEqual(fetch.call_count,3)
+
+    @patch('boards.get')
+    def test_pages(self, get):
+        get.side_effect = [f'<span class="paginationLabel">Results {n} – {n} of 2</span>'
+                           f'<tr class="data-row"><a class="jobTitle-link" href="/{n}">Trader</a></tr>'
+                           for n in [1,2]]
+        self.assertEqual(len(list(boards.listings('successfactors','https://example.org/'))),2)
+        self.assertIn('startrow=1',get.call_args.args[0])
+
+    @patch('sweep.scan')
+    def test_snapshot(self, scan):
+        original = os.getcwd()
+        rows = sweep.roster()
+        for i,r in enumerate(rows):
+            r.update(adapter='lever',verified_endpoint='https://example.org' if i<2 else '')
+        scan.side_effect = lambda k:(k,('listed',{'https://example.org/a':['Trader','Toronto','','Execute trades'],
+                                                'https://example.org/b':['Trader','Toronto','2025-01-01','Execute trades']},[]))
+        with tempfile.TemporaryDirectory() as tmp, patch('sweep.roster',return_value=rows):
+            try:
+                os.chdir(tmp)
+                for d,n in [(1,2),(30,2),(31,0)]:
+                    sweep.run(date(2025,1,d))
+                    self.assertEqual(len(sweep.read('out/jobs.csv')),n)
+                    self.assertEqual(len(sweep.read('out/coverage.csv')),1549)
+                self.assertEqual(scan.call_count,3)
+            finally:
+                os.chdir(original)

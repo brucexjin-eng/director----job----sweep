@@ -33,6 +33,17 @@ def evidence(title, body):
     return ''
 
 
+def qualified(title, proof):
+    if re.search(r'technolog|engineering|software|data strategy|drive-by|trading applications',title+' '+proof,re.I):
+        return False
+    return bool(re.search(
+        r'\b(?:support\w*|inform\w*|advise\w*)\b.{0,90}\b(?:decision|investment committee|approval)'
+        r'|\b(?:execut\w*|approv\w*|negotiat\w*|recommend\w*|manag\w*|set|setting|allocat\w*|own)\b'
+        r'.{0,42}\b(?:trades?|trading|hedges?|liquidity|cash balances?|funding|pricing|prices?|origination|capital allocation|deal flow|bids?|rates?)\b'
+        r'|\blead\w*\b.{0,110}\b(?:pricing discussions|funding recommendations|commercial negotiations|capital allocation)\b',
+        proof,re.I))
+
+
 def read(path):
     with open(path, newline='', encoding='utf-8-sig') as f:
         return list(csv.DictReader(f))
@@ -133,7 +144,7 @@ def run(today):
                 title, loc, posted, proof = item
                 first = db.execute('SELECT first_day FROM seen WHERE url=?',(link,)).fetchone()[0]
                 if cutoff <= (posted or first) <= now:
-                    count += 1
+                    count += int(qualified(title, proof))
                     job = jobs.setdefault(link,[set(),set(),title,loc,posted or first,'posted' if posted else 'first_seen',proof,link])
                     for r in members:
                         job[0].add(r['employer_id'])
@@ -144,10 +155,15 @@ def run(today):
         report = [[r[k] for k in 'employer_id employer_name category directory_source adapter verified_endpoint'.split()] +
                   audit.get(r['employer_id'],['unmapped',0,0,0,0,'']) for r in rows]
         write('coverage','employer_id employer_name category directory_source adapter endpoint status board_members listings matches errors sample_error',report)
-        write('jobs','board_employer_ids board_names title location date basis evidence official_jd',
-              [[' | '.join(sorted(ids)), ' | '.join(sorted(names)), *rest] for ids,names,*rest in sorted(jobs.values(),key=lambda j:j[4],reverse=True)])
+        selected = []
+        review = []
+        for ids,names,*rest in sorted(jobs.values(),key=lambda j:j[4],reverse=True):
+            dest = selected if qualified(rest[0],rest[4]) else review
+            dest.append([' | '.join(sorted(ids)), ' | '.join(sorted(names)), *rest])
+        for name, data in [('jobs',selected),('review',review)]:
+            write(name,'board_employer_ids board_names title location date basis evidence official_jd',data)
         stats = Counter(row[6] for row in report)
-        summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(jobs))
+        summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review))
         Path('out/summary.json').write_text(json.dumps(summary,indent=2))
         print(summary)
     db.close()
