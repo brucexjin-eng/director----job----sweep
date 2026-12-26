@@ -11,7 +11,7 @@ a=indexed("audit/all.csv")
 e=indexed("audit/exceptions.csv")
 assert len(master)==1549 and set(a)==set(master)
 assert set(m)=={k for k,r in a.items() if r["endpoint"]}
-assert e=={k:r for k,r in a.items() if r["status"] in {"unresolved","home_only","legacy_home","legacy_failed"}}
+assert e=={k:r for k,r in a.items() if r["status"] in {"manual_nav","unresolved","home_only","legacy_home","legacy_failed"}}
 for k,r in a.items():
  assert r["employer_name"]==" ".join(master[k]["employer_name"].split())
  assert r["review_zh"]
