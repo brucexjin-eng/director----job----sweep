@@ -1,0 +1,46 @@
+name: Toronto jobs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 8 * * *'
+      timezone: America/Toronto
+permissions:
+  contents: read
+concurrency:
+  group: public-sweep
+  cancel-in-progress: false
+jobs:
+  sweep:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+      - uses: actions/cache/restore@v4
+        with:
+          path: history.sqlite
+          key: history-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: history-v1-
+      - run: python sweep.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Toronto-jobs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/cache/save@v4
+        with:
+          path: history.sqlite
+          key: history-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: |
+          cat out/summary.json >> "$GITHUB_STEP_SUMMARY"
+          python -c "import json; assert json.load(open('out/summary.json'))['statuses'].get('listed',0)"

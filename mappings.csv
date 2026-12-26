@@ -1,0 +1,9 @@
+employer_id,adapter,verified_endpoint
+EMP-BB477DA2B4B2,lever,https://api.lever.co/v0/postings/eqbank
+EMP-DFBF9C39965E,greenhouse_json,https://boards-api.greenhouse.io/v1/boards/shakepay/jobs
+EMP-93851F3EB749,successfactors,https://jobs.scotiabank.com/search/
+EMP-38A9D8C87670,successfactors,https://jobs.scotiabank.com/search/
+EMP-37BDC5C45503,successfactors,https://jobs.opg.com/search/
+EMP-C0EF491CA8BA,successfactors,https://jobs.hydroone.com/search/
+EMP-3E808ECE8227,successfactors,https://careers.deloitte.ca/search/
+EMP-619CDE972D18,successfactors,https://jobs.transalta.com/search/

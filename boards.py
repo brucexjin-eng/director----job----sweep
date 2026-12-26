@@ -1,0 +1,93 @@
+import html
+import json
+import re
+import time
+from datetime import datetime
+from urllib.error import HTTPError
+from urllib.parse import urljoin, urlsplit, unquote
+from urllib.request import Request, urlopen
+from bs4 import BeautifulSoup
+
+
+def get(url):
+    for attempt in range(3):
+        try:
+            time.sleep(.35)
+            with urlopen(Request(url, headers={'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
+                return r.read().decode('utf8', 'replace')
+        except HTTPError as e:
+            if e.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            time.sleep(min(60, int(e.headers.get('Retry-After', '2'))))
+        except OSError:
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
+def soup(s):
+    return BeautifulSoup(s, 'html.parser')
+
+
+def plain(s):
+    return soup(html.unescape(s)).get_text(' ', strip=True)
+
+
+def board(kind, url):
+    if kind == 'greenhouse_html':
+        url = 'https://boards-api.greenhouse.io/v1/boards/' + url.rstrip('/').split('/')[-1] + '/jobs'
+        kind = 'greenhouse_json'
+    return kind, url
+
+
+def listings(kind, url):
+    if kind == 'greenhouse_json':
+        data = json.loads(get(url + '?content=true'))
+        if data.get('meta', {}).get('total', len(data['jobs'])) != len(data['jobs']):
+            raise ValueError('truncated board')
+        for j in data['jobs']:
+            yield j['absolute_url'], j['title'], j['location']['name'], plain(j['content']), j.get('first_published') or ''
+    elif kind == 'lever':
+        # No skip or limit requests the full public feed.
+        for j in json.loads(get(url)):
+            c = j['categories']
+            loc = ' / '.join(c.get('allLocations') or [c['location']])
+            if j.get('workplaceType') == 'remote':
+                loc += ' Remote ' + ('Canada' if j.get('country') == 'ca' else '')
+            body = j['descriptionPlain'] + ' ' + ' '.join(plain(x['content']) for x in j['lists'])
+            yield j['hostedUrl'], j['text'], loc, body, ''
+    elif kind == 'successfactors':
+        offset = 0
+        seen = set()
+        while True:
+            page = soup(get(url if not offset else url + '?q=&startrow=' + str(offset)))
+            label = page.select_one('.paginationLabel')
+            rows = page.select('tr.data-row')
+            if not rows or not label:
+                raise ValueError('missing results or pagination')
+            start, end, total = map(int, re.findall(r'\d+', label.get_text().replace(',', ''))[:3])
+            if start != offset + 1 or end - offset != len(rows):
+                raise ValueError('pagination mismatch')
+            for row in rows:
+                a = row.select_one('a.jobTitle-link')
+                link = urljoin(url, a['href'])
+                if link in seen:
+                    raise ValueError('duplicate page or changing results')
+                seen.add(link)
+                loc = row.select_one('.jobLocation')
+                date = row.select_one('.jobDate')
+                yield link, a.get_text(strip=True), loc.get_text(strip=True) if loc else '', None, date.get_text(strip=True) if date else ''
+            if end >= total:
+                break
+            offset = end
+    elif kind == 'html':
+        page = soup(get(url))
+        links = {urljoin(url, a['href']) for a in page.select('a[href]') if
+                 re.match(r'^/(careers-1|Careers)/[^/]+/?$', urlsplit(a['href']).path)
+                 and urlsplit(urljoin(url, a['href'])).netloc == urlsplit(url).netloc}
+        if not links:
+            raise ValueError('no recognized JD links')
+        for link in sorted(links):
+            yield link, unquote(link.rstrip('/').split('/')[-1]).replace('-', ' '), '', None, ''
+    else:
+        raise NotImplementedError(kind)

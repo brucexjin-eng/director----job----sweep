@@ -1,0 +1,157 @@
+import csv
+import json
+import re
+import sqlite3
+from collections import defaultdict, Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import boards
+
+TZ = ZoneInfo('America/Toronto')
+GTA = re.compile(r'\b(Toronto|GTA|Mississauga|Brampton|Markham|Vaughan|Oakville|Burlington|Milton|Halton Hills|Caledon|Richmond Hill|Aurora|Newmarket|Georgina|King City|Stouffville|East Gwillimbury|Pickering|Ajax|Whitby|Oshawa|Clarington|Uxbridge|Scugog|Brock Township|Etobicoke|Scarborough|North York|Concord, ON|Woodbridge, ON)\b', re.I)
+FOCUS = re.compile(r'\b(trading|traders?|liquidity|treasury|funding|pricing|originations?|originators?|capital allocation|commercial (?:decisions?|strategy|underwriting)|deal desk)\b', re.I)
+ACTION = re.compile(r'\b(approv(?:e|es|ing)|execut(?:e|es|ing)|negotiat(?:e|es|ing)|recommend(?:s|ing|ations?)?|decid(?:e|es|ing)|allocat(?:e|es|ing)|set(?:s|ting)?|manag(?:e|es|ing)|own(?:s|ing)?|lead(?:s|ing)?|develop(?:s|ing)?|support(?:s|ing)?|inform(?:s|ing)?|driv(?:e|es|ing)|advis(?:e|es|ing))\b', re.I)
+OBJECT = re.compile(r'\b(trades?|transactions?|hedg(?:es?|ing)|positions?|mandates?|deals?|loans?|investments?|limits?|rates?|prices?|decisions?|strateg(?:y|ies)|capital|cash flows?|portfolios?|credit facilities|bids?)\b', re.I)
+
+
+def target(loc):
+    return bool(GTA.search(loc) or (re.search(r'\bremote\b', loc, re.I) and
+                re.search(r'\b(Canada|Ontario|British Columbia|Alberta|Quebec|CA-Remote)\b', loc, re.I)))
+
+
+def evidence(title, body):
+    for s in re.split(r'[.!?;•\n]', body):
+        for a in ACTION.finditer(s):
+            tail = s[a.end():a.end()+105]
+            if a[0].lower().startswith(('support','inform','advis')):
+                if not re.search(r'decision|approval|executi|committee|recommendation', tail, re.I):
+                    continue
+            if (FOCUS.search(title) or FOCUS.search(s[max(0,a.start()-75):a.end()+120])) and (OBJECT.search(tail) or FOCUS.search(tail)):
+                return s[max(0,a.start()-55):a.end()+140].strip()
+    return ''
+
+
+def read(path):
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        return list(csv.DictReader(f))
+
+
+def roster():
+    rows = read('employers_public_v4.csv')
+    ids = {r['employer_id']:r for r in rows}
+    if len(rows) != 1549 or len(ids) != 1549 or '' in ids:
+        raise ValueError('invalid employer list')
+    for r in read('mappings.csv'):
+        ids[r['employer_id']].update(r)
+    return rows
+
+
+def day(raw):
+    for fmt in ('%Y-%m-%d', '%b %d, %Y', '%B %d, %Y'):
+        try:
+            return datetime.strptime(raw.split('T',1)[0] if raw[:1].isdigit() else raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    return ''
+
+
+def scan(key):
+    kind, url = key
+    items, errors = {}, []
+    try:
+        for link, title, loc, body, raw in boards.listings(kind, url):
+            items[link] = None
+            if loc and not target(loc):
+                continue
+            if kind == 'successfactors' and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|finance|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
+                continue
+            try:
+                if body is None:
+                    page = boards.soup(boards.get(link))
+                    node = page.select_one('.jobdescription, [itemprop=description], main, #SITE_PAGES')
+                    if not node:
+                        raise ValueError('JD missing')
+                    body = node.get_text(' ', strip=True)
+                    if not loc:
+                        loc = body[:450]
+                if not body.strip():
+                    raise ValueError('empty description')
+                if target(loc):
+                    proof = evidence(title, body)
+                    if proof:
+                        items[link] = [title, loc, day(raw), proof]
+            except Exception as e:
+                errors.append(f'{link} {e}')
+    except Exception as e:
+        errors.append(str(e))
+    state = ('partial' if items else 'failed') if errors else 'listed'
+    if kind in ('adp','cornerstone','dayforce'):
+        state = 'unsupported'
+    print(url, state, len(items), errors[:1], flush=True)
+    return key, (state, items, errors)
+
+
+def write(name, header, rows):
+    with open('out/'+name+'.csv','w',encoding='utf-8-sig',newline='') as f:
+        w = csv.writer(f)
+        w.writerow(header.split())
+        for row in rows:
+            w.writerow(["'"+v if isinstance(v,str) and v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
+
+
+def run(today):
+    Path('out').mkdir(exist_ok=True)
+    rows = roster()
+    groups = defaultdict(list)
+    for r in rows:
+        if r['verified_endpoint']:
+            groups[boards.board(r['adapter'], r['verified_endpoint'])].append(r)
+    db = sqlite3.connect('history.sqlite')
+    with db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS seen(url TEXT PRIMARY KEY, first_day TEXT, last_day TEXT);
+        CREATE TABLE IF NOT EXISTS snapshots(day TEXT, endpoint TEXT, state TEXT, urls TEXT, PRIMARY KEY(day,endpoint));
+        CREATE TABLE IF NOT EXISTS employers(employer_id TEXT PRIMARY KEY, record TEXT);
+        """)
+        db.executemany('REPLACE INTO employers VALUES(?,?)', [(r['employer_id'],json.dumps(r,ensure_ascii=False)) for r in rows])
+        cutoff = (today-timedelta(days=29)).isoformat()
+        now = today.isoformat()
+        db.execute('DELETE FROM snapshots WHERE day < ?', (cutoff,))
+        with ThreadPoolExecutor(6) as pool:
+            results = dict(pool.map(scan, groups))
+        audit, jobs = {}, {}
+        for key, members in groups.items():
+            state, items, errors = results[key]
+            db.execute('REPLACE INTO snapshots VALUES(?,?,?,?)',(now,key[1],state,json.dumps(list(items))))
+            count = 0
+            for link, item in items.items():
+                db.execute('INSERT INTO seen VALUES(?,?,?) ON CONFLICT(url) DO UPDATE SET last_day=excluded.last_day',(link,now,now))
+                if not item:
+                    continue
+                title, loc, posted, proof = item
+                first = db.execute('SELECT first_day FROM seen WHERE url=?',(link,)).fetchone()[0]
+                if cutoff <= (posted or first) <= now:
+                    count += 1
+                    job = jobs.setdefault(link,[set(),set(),title,loc,posted or first,'posted' if posted else 'first_seen',proof,link])
+                    for r in members:
+                        job[0].add(r['employer_id'])
+                        job[1].add(r['employer_name'])
+            for r in members:
+                audit[r['employer_id']] = [state,len(members),len(items),count,len(errors),' | '.join(errors[:3])]
+        db.execute('DELETE FROM seen WHERE last_day < ?', (cutoff,))
+        report = [[r[k] for k in 'employer_id employer_name category directory_source adapter verified_endpoint'.split()] +
+                  audit.get(r['employer_id'],['unmapped',0,0,0,0,'']) for r in rows]
+        write('coverage','employer_id employer_name category directory_source adapter endpoint status board_members listings matches errors sample_error',report)
+        write('jobs','board_employer_ids board_names title location date basis evidence official_jd',
+              [[' | '.join(sorted(ids)), ' | '.join(sorted(names)), *rest] for ids,names,*rest in sorted(jobs.values(),key=lambda j:j[4],reverse=True)])
+        stats = Counter(row[6] for row in report)
+        summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(jobs))
+        Path('out/summary.json').write_text(json.dumps(summary,indent=2))
+        print(summary)
+    db.close()
+
+
+if __name__ == '__main__':
+    run(datetime.now(TZ).date())
