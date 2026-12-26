@@ -9,11 +9,11 @@ from urllib.request import Request, urlopen
 from bs4 import BeautifulSoup
 
 
-def get(url):
+def get(url, payload=None):
     for attempt in range(3):
         try:
             time.sleep(.35)
-            with urlopen(Request(url, headers={'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
+            with urlopen(Request(url, data=json.dumps(payload).encode() if payload else None, headers={"Content-Type":"application/json"} | {'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
                 return r.read().decode('utf8', 'replace')
         except HTTPError as e:
             if e.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
@@ -41,6 +41,9 @@ def board(kind, url):
 
 
 def listings(kind, url):
+    if kind == 'workday':
+        yield from workday(url)
+        return
     if kind == 'greenhouse_json':
         data = json.loads(get(url + '?content=true'))
         if data.get('meta', {}).get('total', len(data['jobs'])) != len(data['jobs']):
@@ -91,3 +94,28 @@ def listings(kind, url):
             yield link, unquote(link.rstrip('/').split('/')[-1]).replace('-', ' '), '', None, ''
     else:
         raise NotImplementedError(kind)
+
+
+def cxs(url):
+    host = urlsplit(url).netloc
+    return 'https://' + host + '/wday/cxs/' + host.split('.')[0] + urlsplit(url).path
+
+
+def workday(url):
+    tenant = urlsplit(url).netloc.split('.')[0]
+    field = {'td':'locationCountry','cibc':'Country','bmo':'Country'}.get(tenant,'Location_Country')
+    facets = {} if tenant == 'rbc' else {field:['a30a87ed25634629aa6c3958aa2b91ea']}
+    seen = set()
+    total = None
+    while total is None or len(seen) < total:
+        data = json.loads(get(cxs(url)+'/jobs',dict(appliedFacets=facets, limit=20, offset=len(seen), searchText='')))
+        if total is None:
+            total = data['total']
+        if total and not data['jobPostings']:
+            raise ValueError('short Workday page')
+        for j in data['jobPostings']:
+            path = j['externalPath']
+            if path in seen:
+                raise ValueError('Workday page shifted')
+            seen.add(path)
+            yield url+path, j['title'], j['locationsText'], None, ''

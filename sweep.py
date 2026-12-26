@@ -74,11 +74,18 @@ def scan(key):
     try:
         for link, title, loc, body, raw in boards.listings(kind, url):
             items[link] = None
-            if loc and not target(loc):
+            if loc and not target(loc) and not (kind == 'workday' and re.search('locations|remote',loc,re.I)):
                 continue
-            if kind == 'successfactors' and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|finance|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
+            if kind in ('successfactors','workday') and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|finance|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
                 continue
             try:
+                if kind == 'workday':
+                    j = json.loads(boards.get(boards.cxs(url)+link[len(url):]))['jobPostingInfo']
+                    body = boards.plain(j['jobDescription'])
+                    loc = ' / '.join([j.get('location') or loc] + (j.get('additionalLocations') or []))
+                    if 'remote' in loc.lower() and 'Canada' in str(j.get('country')):
+                        loc += ' Canada'
+                    raw = j.get('startDate') or ''
                 if body is None:
                     page = boards.soup(boards.get(link))
                     node = page.select_one('.jobdescription, [itemprop=description], main, #SITE_PAGES')

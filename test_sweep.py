@@ -63,3 +63,20 @@ class Tests(unittest.TestCase):
                 self.assertEqual(scan.call_count,3)
             finally:
                 os.chdir(original)
+
+    @patch('boards.get')
+    def test_workday(self, get):
+        get.side_effect = ['{"total":2,"jobPostings":[{"externalPath":"/job/a","title":"Trader","locationsText":"Toronto"}]}',
+                           '{"jobPostings":[{"externalPath":"/job/b","title":"Trader","locationsText":"Toronto"}]}']
+        jobs = list(boards.workday('https://td.wd3.myworkdayjobs.com/TD_Bank_Careers'))
+        self.assertEqual(len(jobs),2)
+        self.assertEqual(get.call_args.args[1]['offset'],1)
+
+    def test_strict(self):
+        self.assertTrue(sweep.qualified('Trader','Executing trading strategies'))
+        self.assertFalse(sweep.qualified('Developer','Lead trading technology initiatives'))
+        self.assertTrue(sweep.qualified('FP&A','Support executive decisions on funding'))
+
+    def test_discovery(self):
+        from discover import slug
+        self.assertEqual(slug('Shakepay Inc.'),'shakepay')

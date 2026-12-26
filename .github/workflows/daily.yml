@@ -31,6 +31,9 @@ jobs:
           key: history-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: history-v1-
       - run: python sweep.py
+      - run: python discover.py
+        timeout-minutes: 5
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
           name: Toronto-jobs-${{ github.run_id }}-${{ github.run_attempt }}
