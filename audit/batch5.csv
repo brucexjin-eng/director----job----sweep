@@ -1,0 +1,310 @@
+employer_id,employer_name,status,website,endpoint,adapter,ats_host_observed,evidence,page_title,review_zh
+EMP-0B7C7FE4616C,Royal Bank Mortgage Corporation,group,,https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1,workday,rbc.wd3.myworkdayjobs.com,EMP-7291503D13E6,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-C41980BDF217,Royal Bank of Canada,legacy_http,,https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1,workday,rbc.wd3.myworkdayjobs.com,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-E53292B3B19C,Royal Bank Of Canada,legacy_http,,https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1,workday,rbc.wd3.myworkdayjobs.com,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-B0E809CE9B4D,Royal Bank of Canada,legacy_http,,https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1,workday,rbc.wd3.myworkdayjobs.com,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-3F0A3B6E3374,Royal Mutual Funds Inc.,unresolved,,,,,,,"候选官网未能确认。页面内容不足×1,连接失败×2"
+EMP-9A52744CCDD2,Royal Trust Company,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-FB23748B001E,Royal Trust Company (The),unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-CA03E52C7556,Royal Trust Corporation of Canada,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-21B94127D3EF,RPM Group Commercial Energy Solutions Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-99D516D8E4E3,Rubellite Energy Corp.,legacy_home,,https://rubelliteenergy.com/,manual,,mappings.csv,"Rubellite Energy – Growth-focused, Clearwater and Manneville Stack heavy oil explorer and producer.",仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-55D24B087596,Rudy Agro Ltd.,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×1"
+EMP-567A7C2AAF99,S&Y Insurance Company,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-159FB78C165E,S.S. Johnson Seeds Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-7C12F957E1F5,Sagen,legacy_manual,,https://www.sagen.ca/careers/,manual,jobs.dayforcehcm.com,mappings.csv,Careers at Sagen - Sagen Search by Algolia,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-0ED78B7C0F71,Sagen Mortgage Insurance Company Canada,legacy_manual,,https://www.sagen.ca/careers/,manual,jobs.dayforcehcm.com,mappings.csv,Careers at Sagen - Sagen Search by Algolia,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-B81C4534ED53,"Saint-Gobain Canada, Inc.",unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-D9DF67383989,Sakai Spice (Canada) Corporation,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-DA7338B40711,Salmon Arm Savings and Credit Union,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-A499A541FE2D,Sandbox Mutual Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-5F42AFCB6234,Sandstone Asset Management Inc.,unresolved,,,,,,,"候选官网未能确认。503×4,连接失败×1"
+EMP-0EBF7994D67D,Sanford C. Bernstein (Canada) Limited,unresolved,,,,,,,候选页可读，但名称、地区或行业不足以确认归属
+EMP-737D778FDC14,Santander Consumer Bank,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-5780D6AE7D33,SaskEnergy Gas Supply,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-0E04F8AE3132,SBI Canada Bank,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-BD9D1F8077FB,Schluter & Maack GmbH,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-B618ACB6779B,Scierie Dion,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-7637CC1816B5,SCOR Canada Reinsurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-D3AAA9696CAB,SCOR SE,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×2"
+EMP-7EF5BD05B851,SCOR UK Company Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-60DC69EE6C0A,Scotia Capital,manual,https://www.gbm.scotiabank.com/en.html,https://www.scotiabank.com/careers/en/careers.html,manual,,CIRO,Careers | Scotiabank,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-9C92B3189DA3,Scotia Capital Inc.,manual,https://www.gbm.scotiabank.com/en.html,https://www.scotiabank.com/careers/en/careers.html,manual,,CIRO,Careers | Scotiabank,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-613C94171D6D,Scotia Garden Seafood Inc.,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×1"
+EMP-EFA7F42A41F1,Scotia Mortgage Corporation,group,,https://jobs.scotiabank.com/search/,successfactors,,EMP-93851F3EB749,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-F7630B691A95,Scotia Securities Inc.,manual,https://www.scotiafunds.com/en/home/resources/accounts-services.html,https://www.scotiabank.com/careers/en/careers.html,manual,,CIRO,Careers | Scotiabank,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-38A9D8C87670,Scotiabank,legacy_http,,https://jobs.scotiabank.com/search/,successfactors,,mappings.csv,Scotiabank Jobs,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-5BF7AC9FA0C0,Scottish & York Insurance Co. Limited,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-C2011C92F478,"Scoular Canada, ULC",unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-5A79D86CCB3E,SCP Resource Finance LP,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×2"
+EMP-AA242EE4AB76,Scraplink Global Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-E2F0CBE30980,SCS Metals Limited,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-9EFB7AB96479,Seafoodia,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-F0D5D673BEAD,Seapass Trading Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-EAC96E56A7AD,Seatarra Ingredient Alliance West Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-7F4AE6766333,"Second Foundation US Trading, LLC",unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-C7FF18FA213F,Section 12 Foods Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-BD0C685E0B31,Security Financial Services & Investment Corp.,manual,https://www.securityfinancial.ca,https://www.securityfinancial.ca/careers/,manual,,CIRO,Careers - Security Financial Services & Investment Corp. | Toronto ON Canada,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-EAE5383570DD,Security National Insurance Company,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-8195128152FF,Secutor Capital Management Corporation,home_only,https://www.secutor.ca,,,,CIRO,Secutor Capital Management Corporation,官网人工查导航、页尾或站内搜索 Careers / Jobs / Carrières。未发现可核实招聘链接
+EMP-398531F7EF0A,Seed-Ex Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-3D8F849E869E,Select Vantage Canada Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-D8F5D93BD49E,Semences Prograin Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-878E21A3036B,Sentinel Financial Management Corp.,manual,https://sentinelgroup.ca,https://sentinelgroup.ca/careers/,manual,,CIRO,Careers - Sentinel Financial Group,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-7002BACE762D,Sentry Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-E9BA466E1E6E,Sera Global Securities Canada LP,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×3"
+EMP-F8730468010A,Serenia Life Financial,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-9D81C71607BB,Servus Credit Union,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-89A6B65A8043,Servus Credit Union Ltd.,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-231BB9F4A3C6,Settlers Savings and Mortgage Corporation (In Liquidation),unresolved,,,,,,,候选官网未能确认。503×2
+EMP-19AFC3ABE06F,Sevita International Corporation,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-540F3509BDC7,SG Ceresco Inc.,legacy_manual,,https://sgceresco.com/candidat/offres-demploi/,manual,,mappings.csv,Offres d’emploi chez Ceresco | Carrières,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-91578D2617B3,Shafer Commodities Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-0AE64A0607DB,Shah Financial Planning Inc.,home_only,https://www.shahfinancial.ca,,,,CIRO,Shah Financial,官网人工查导航、页尾或站内搜索 Careers / Jobs / Carrières。未发现可核实招聘链接
+EMP-1E4BAB853A98,Shah Trading Company Limited - L'Entreprise Commerciale Shah Trading Limitee,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-DFBF9C39965E,Shakepay Inc.,legacy_http,,https://boards-api.greenhouse.io/v1/boards/shakepay/jobs,greenhouse_json,job-boards.greenhouse.io,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-E06012CA0252,Shediac Lobster Shop,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-CE635C4EABFF,Shell,legacy_manual,,https://www.shell.ca/en_ca/careers,manual,,mappings.csv,Careers at Shell | Shell Canada,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-3D059C457FCD,Shell Canada,legacy_home,,https://www.shell.ca/,manual,,mappings.csv,Shell Canada,仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-722E38513C31,Shell Canada Products,unresolved,,,,,,,"候选官网未能确认。连接失败×2,页面内容不足×1,503×1"
+EMP-833FC5722247,Shell Energy North America (Canada) Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-E44367563909,Shelter Mutual Insurance Company,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-050EA22A4459,Sherbrooke Street Capital (SSC) Inc.,unresolved,,,,,,,"候选官网未能确认。202×1,连接失败×2"
+EMP-37DA60896237,Shinhan Bank Canada,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-F287A6F7B474,"SIG North Trading, ULC",manual,https://sig.com,https://sig.com/careers/,manual,,CIRO,Careers at Susquehanna | Susquehanna,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-47304DEC8EBC,Sightline Wealth Management LP,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×1"
+EMP-51DFA15792CC,SilverBirch Power Corp,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-75B4B4E539F6,Simon Lussier Ltee,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-64F91F774512,Simplii Financial,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-5AB0EFB93648,Simpson Seeds Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-F51A1B007246,SiriusPoint America Insurance Company,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-7D537EB187F3,"SMBC Nikko Securities Canada, Ltd.",unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×3"
+EMP-9CC2E1DD4797,Snobelen Farms Ltd.,legacy_manual,,https://snobelenfarms.com/company/careers/,manual,,mappings.csv,Careers – Snobelen Farms,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-1B6C4135D120,Société Générale,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-8EEBEE0799DC,Société Générale Capital Canada Inc.,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×4"
+EMP-38DBC2A523DA,Sofina Foods,legacy_http,,https://www.dayforcehcm.com/CandidatePortal/en-US/sofinafoods/,dayforce,can262.dayforcehcm.com|dfonlinehelp.dayforcehcm.com|help.dayforce.com,mappings.csv,Job Board | Dayforce Jobs,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-A13C101F5558,Sollio Agriculture Livestock Production Western Canada Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-420CCCB5D629,Solus Trust Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-08FCA9DDC7E5,Sompo Japan Insurance Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-0C1E3661C46C,Sonnet Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-46C2EE62B853,South Peace Grain Cleaning Co-operative Association,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-2D1F5D3CA9DC,South West Terminal Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-7B06257C5167,Southland Pulse Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-DC387F1B7F37,Southwest Regional CU Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-8FFE4682EC5F,Sovereign General Insurance Company (The),unresolved,,,,,,,候选官网未能确认。503×2
+EMP-9B869AD4F5CA,Spark Power Corp.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-18340F4CB745,"St-Lawrence Beans, div. of Agrocentre Belcan Inc.",legacy_home,,http://www.slbeans.com,manual,,mappings.csv,About Us - St-Lawrence Beans,仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-76A170CC5889,St. Marys Cement Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-3F2B06A1DBD2,St. Paul Fire and Marine Insurance Company,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-3BE878F900E6,St.Stanisclaus-St. Casimir’s Polish Parishes Credit Union Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-9B6AF91B85D8,Starlight Energy LP,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-5790E722201A,Starr Insurance & Reinsurance Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-59FDE677F406,State Street Bank and Trust Company,unresolved,,,,,,,"候选官网未能确认。连接失败×4,页面内容不足×1"
+EMP-5354610A410D,State Street Global Markets Canada Inc.,unresolved,,,,,,,候选页可读，但名称、地区或行业不足以确认归属
+EMP-A76CBB2D9DB0,State Street Trust Company Canada,unresolved,,,,,,,"候选官网未能确认。连接失败×3,页面内容不足×1"
+EMP-40F2C0B96C50,Steadyhand Investment Funds Inc.,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×2"
+EMP-BFC899CB505D,Steinbach Credit Union Ltd,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×4"
+EMP-BA4567AB6732,StellerVista Credit Union,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-A68E1C46B621,StephenAvenue Securities Inc.,home_only,https://www.stephenavenue.com,,,,CIRO,Home - Stephen Avenue Securities,官网人工查导航、页尾或站内搜索 Careers / Jobs / Carrières。未发现可核实招聘链接
+EMP-75F0EB77F4CB,Sterling Mutuals Inc.,home_only,https://www.sterlingmutuals.com,,,,CIRO,Sterling Mutuals Inc.,官网人工查导航、页尾或站内搜索 Careers / Jobs / Carrières。未发现可核实招聘链接
+EMP-29E8E8DA8FAD,Stewart Title Guaranty Company,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-AD5BC5B54205,Stifel Nicolaus Canada Inc.,manual,https://stifelinstitutional.com/global-coverage/canada/,https://stifelinstitutional.com/careers/experienced-professionals/,manual,,CIRO,Stifel Institutional | Experienced Professionals,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-E699482FE51C,Stonehenge Global Seeds Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-5C49B9696A36,StoneX Financial (Canada) Inc.,legacy_manual,,https://www.stonex.com/en/about/careers/,manual,,mappings.csv,Careers - Join the StoneX Talent Network | StoneX,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-C84B4A8AD6BD,Stony Plain Seed Cleaning Association Limited,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-7CA84C5FB32A,Stride Credit Union Ltd,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×2"
+EMP-B62EDE7E1168,Strive Capital,legacy_http,,https://boards-api.greenhouse.io/v1/boards/strivecapitalcorporation/jobs,greenhouse_json,job-boards.greenhouse.io,employers_public_v4.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-C9CD0530BA95,Sudbury CU Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-25C9BBE2A7C6,Suecia Reinsurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-545B6C2AD98F,Sumitomo Mitsui Banking Corporation,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-62A7FC03C406,"Summitt Energy Management Inc., on behalf of Summitt Energy LP",unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-A4251BFB96FD,Sun Life,legacy_http,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-8804910E5D22,Sun Life Assurance Company Canada,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-F89D6D25EE78,Sun Life Assurance Company of Canada,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-F5DA9B8AB008,Sun Life Canada Securities Inc.,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-01386B49C8A6,Sun Life Financial Inc.,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-9C3C69D8140C,Sun Life Financial Investment Services (Canada) Inc.,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-6B64BB6039D6,Sun Life Financial Trust Inc.,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-C587CC98E89E,Sun Life Insurance (Canada) Limited,group,,https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs,workday,sunlife.wd3.myworkdayjobs.com,EMP-A4251BFB96FD,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-D9E8C01E7840,Sun-Canadian Pipe Line Company Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-6407D8C58EF5,Suncor Energy Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-F92ED142B4A1,Suncor Energy Products Partnership,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-7429EF96CC27,Sunoco LP,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-1C1F0AA2165A,Sunrise Credit Union,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×3"
+EMP-FCE8B05FBCD5,Sunrise Foods International Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-D6EDB820D191,Sunrise Universal Metal Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-265D2672910A,Superior Elevator ULC,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-E6A2592C209D,Sure Good Foods,legacy_manual,,https://www.suregoodfoods.com/en/careers/,manual,,mappings.csv,Careers — Sure Good Foods,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-DD6B4E353874,"SureSource Commodities, LLC",unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-8F08395FFCBE,Swiss Re Corporate Solutions America Insurance Corporation,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-872B2EDCBD15,Swiss Reinsurance Company Ltd,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×2"
+EMP-CC1A346D5DFB,Syncrude Canada Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-AD2164365A6C,TA Foods Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-A9B2456F3A20,Talka Credit Union Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-64B5EC5B02BE,Tamarack Lumber Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-C26ED097456A,Tamarack Valley Energy Ltd.,legacy_manual,,https://www.tamarackvalley.ca/careers,manual,,mappings.csv,Tamarack Valley Energy | Careers,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-BFCAF5D5B452,Tandia Financial CU Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-A20F2290C7EB,Tangerine Bank,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-FD79923E7D38,Tangerine Investment Funds Limited,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×2"
+EMP-C83F5E6BB5BD,TAO Solutions Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-27D6A5DE2CC8,Taslar Trading Corp.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-48D986FA462B,TCU Financial Group,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-E50648A1C656,TD,legacy_http,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-E3315FDEB459,TD Direct Insurance Inc.,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-E0C2648F9719,TD General Insurance Company,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-F5E9F98BFB92,TD Home and Auto Insurance Company,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-1AEE353392F4,TD Investment Services Inc.,manual,https://www.tdcanadatrust.com,https://careers.td.com/,manual,td.wd3.myworkdayjobs.com,CIRO,TD Careers - Join a collaborative workplace that values you for who you are.,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。
+EMP-FA49A94D29EE,TD Life Insurance Company,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-21324EBB7B98,TD Mortgage Corporation,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-11EE33C4836F,TD Pacific Mortgage Corporation,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-48DA04DA63FB,TD Securities,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-182F8B63F6A5,TD Securities Inc.,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-B55228B01FDE,TD Waterhouse Canada Inc.,group,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,EMP-E50648A1C656,,集团共用入口，按雇主名和加拿大地区筛选，具体雇佣法人须查 JD
+EMP-A69BC7BAF3DE,TDI 3600 Steeles East Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-8A23FAD36ECD,Teachers Life Insurance Society (Fraternal),unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×2"
+EMP-78BC851FE664,TEC Energy Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-9071F3A234B6,Techemet Inc. Canada,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-0419573DF419,"Technology Insurance Company, Inc.",unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×3"
+EMP-D0B5F25D1D11,Temple Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-A2537D2F1D50,Tenaska Marketing Canada,legacy_failed,,https://recruiting.ultipro.com/TEN1001TEINC/JobBoard/52989607-07f5-4be5-b6f7-1878fa879db5/?o=postedDateDesc&q=,manual,,mappings.csv,,原记录保留。复核时 连接失败
+EMP-4129F037F80A,"Tenaska Power Canada, a Division of of TPS Corp.",unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-64A79EB59F81,TFI International,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×1"
+EMP-082D4F187D91,The Andersons Canada,legacy_home,,https://www.andersonsinc.com/,manual,andersonsinc.wd1.myworkdayjobs.com,mappings.csv,"The Andersons, Inc. - The Andersons",仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-DC404F150E26,"The Andersons, Inc.",unresolved,,,,,,,候选官网未能确认。503×2
+EMP-DD12170B8BF1,The Corporation of the City of Kingston,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-604BBCEE83C2,The Corporation of the City of Kitchener,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-21BCAC12EAD6,The Police Credit Union Ltd,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×4"
+EMP-794CEC6BF995,The Police CU Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×2"
+EMP-A044A5C1DECF,"The Redwood Group, LLC",unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×3"
+EMP-497EC888B82E,Thomas Foods International Canada,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-19EC637A3704,Thorold Community CU Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-A800A2C1F595,Timbercreek Mortgage Servicing Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-062CB13F5490,Toa Reinsurance Company of America (The),unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-01EF6531BEE0,"Tokio Marine & Nichido Fire Insurance Co., Ltd.",unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-AE9823B5C983,Tokio Marine Canada Ltd.,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-483A524E665E,Toronto Police Widows and Orphans Fund,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-FA1B0F24B80A,Toronto-Dominion Bank (The),legacy_http,,https://td.wd3.myworkdayjobs.com/TD_Bank_Careers,workday,td.wd3.myworkdayjobs.com,mappings.csv,,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-2E7154FE4793,Tourmaline Oil Corp.,legacy_manual,,https://www.tourmalineoil.com/careers,manual,,mappings.csv,Careers | Tourmaline Oil Tourmaline Tourmaline Tourmaline,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-EBD910442E2C,Townsend Lumber,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-520211CEC9EC,"Township of Edwardsburgh/Cardinal, The Corporation of the (Port of Johnstown)",unresolved,,,,,,,原始来源未提供招聘入口，未找到可交叉验证的官方域名
+EMP-C838C7888954,TradeCafe,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-D4A6DDF7EACB,Tradelogiq Markets Inc.,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×2"
+EMP-D31C786ABC50,Tradex Commodity Group Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-B31E78A4428D,Tradex Management Inc.,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×2"
+EMP-12A5E2425939,TradeZero Canada Securities ULC,unresolved,,,,,,,"候选官网未能确认。503×3,连接失败×2"
+EMP-31041A1A1091,Trafigura,legacy_manual,,https://www.trafigura.com/careers/,manual,trafigura.wd3.myworkdayjobs.com,mappings.csv,Careers | Trafigura,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-3AC47AE36801,Trafigura Canada Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-619CDE972D18,TransAlta Energy Marketing Corp.,legacy_http,,https://jobs.transalta.com/search/,successfactors,performancemanager4.successfactors.com,mappings.csv,TransAlta Jobs,原入口 HTTP 200，未测试完整列表或法人归属
+EMP-029E866D8B90,Transatlantic Reinsurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-4429E3D7906C,TransCanada Energy Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-6A43835A1F1F,TransCanada Pipelines Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-4E719209ACF0,Tri Lake Agri Limited,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-D3E8681224F2,Tri-Meats Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-39A8A849AAB5,Trijan Industries,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-C4672C5DFC8D,Triple M Metal,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-ADEC91F7AE14,Trisura Guarantee Insurance Company,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-D504DC6CB4FD,Triton Insurance Company,unresolved,,,,,,,"候选官网未能确认。503×3,连接失败×1"
+EMP-4906DD3D4664,Tru Cooperative Bank,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-494B46E15D52,True North Mortgage Inc. (o/a THINK Financial),unresolved,,,,,,,"候选官网未能确认。503×3,连接失败×1"
+EMP-6796BD6BB8FE,TruStage Life of Canada,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-F9C357C1623E,TSX Trust Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-207E659E9752,"Tudor, Pickering, Holt & Co. Securities - Canada, ULC",unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×2"
+EMP-8DE6FCB1E9E6,Twin Eagle Resource Management Canada LLC,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-B81878E6EF9F,TWMG Inc.,unresolved,,,,,,,候选官网未能确认。页面内容不足×1
+EMP-917EC2B39042,U.S. Bank National Association,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-CD22B33B7E59,"U.S. Commodities, LLC",unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-0D8D7B583F99,UBS,manual,https://www.ubs.com/,https://www.ubs.com/global/en/careers.html,manual,,site,Careers | UBS Global,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-321C7FFCD943,UBS Bank (Canada),manual,https://www.ubs.com/,https://www.ubs.com/global/en/careers.html,manual,,site,Careers | UBS Global,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-90ACA22B4087,UBS Securities Canada Inc.,manual,https://www.ubs.com/ca/en.html,https://www.ubs.com/global/en/careers.html,manual,,CIRO,Careers | UBS Global,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-F742C93A8780,Ueushuk Fisheries Limited,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-49E0D6E8EC90,UFA Co-operative Limited,unresolved,,,,,,,原始来源未提供招聘入口，未找到可交叉验证的官方域名
+EMP-4D4311556D52,Ukrainian Credit Union,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×4"
+EMP-230788A00A06,Ukrainian CU,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-DDDC79E0F22E,Ukrainian National Association,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-5EB9FA19B904,Umicore Battery Materials Canada Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-A3A749808973,Underwood Grain Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-2612D63F1CB2,"Unified Energy Services, LLC",unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-DC804C3DE579,United Overseas Bank Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-BB07AED88ECE,United States Liability Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-A8A933265056,Universal Energy Corporation,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-6439086B48CA,Universal Ocean Canada Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×3,503×1"
+EMP-FB5347DB1940,Upper Canada Forest Products,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-43BB2F744A8D,Valiant Trust Company,unresolved,,,,,,,"候选官网未能确认。503×3,403×1"
+EMP-0D41AD36E44C,Validus Hosting Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-F644E9BADE96,Vancity Community Investment Bank,unresolved,,,,,,,候选官网未能确认。503×3
+EMP-0E2ECBA43687,Vancouver City Savings Credit Union,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×3"
+EMP-8DE0CBCB27F4,Vancouver City Savings CU,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×3"
+EMP-A127954939DF,Vandaele Seeds Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-73B29E28AE90,Vanderveen Commodity Service Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-4BCCBFADBD83,Varicent,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-4758103ED0DC,Vault Capital Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-C900C3D2F917,VDB Grains Ltd.,legacy_manual,,https://www.vdbgrains.ca/careers,manual,,mappings.csv,Careers,沿原链接查 Careers / Jobs / Emplois，未独立确认全部归属或职位列表
+EMP-AABD26E88612,Veikle Grain Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-7135E90C6FC5,Velocity Trade Capital Ltd.,legacy_home,,https://velocitytrade.com/,manual,,mappings.csv,Home - Velocity Trade,仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-155A84EA9026,Ventum Financial Corp.,manual,https://ventumfinancial.com/,https://ventumfinancial.com/join-the-ventum-team-2/,manual,,CIRO,Join the Ventum Team - Ventum Financial Corp. Instagram,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。未识别到明确 ATS 域名
+EMP-C5512F16E4AF,Verassure Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-BA48C02145DB,VersaBank,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-98D4780E5C3A,Vexco,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-AC7C756136FC,Victoria Pulse Trading Corp.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-A027EEBFD78B,Virtu Canada Corp.,manual,https://www.virtu.com,https://www.virtu.com/careers/,manual,boards.greenhouse.io,CIRO,Careers – VIRTU Financial Inc.,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。
+EMP-0DF360BB3C86,"Viserion Grain, LLC",unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-8E7B4197E820,Vitol,legacy_home,,https://www.vitol.com/open-roles/,manual,jobs.smartrecruiters.com|subscriptions.smartrecruiters.com,mappings.csv,Open roles at Vitol - Vitol.com,仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-1B6327D2E5BD,W.D. Latimer Co. Limited,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-A38CC5F1E3EC,Walhalla Bean Co. (Canada) Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-9044E85607CE,Watt Carmichael Inc.,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×1"
+EMP-F65FA400D443,Wawa OSB Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-C9A979618510,Wawanesa Life Insurance Company (The),unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-E54E59778AF7,Wawanesa Mutual Insurance Company (The),unresolved,,,,,,,"候选官网未能确认。连接失败×4,503×1"
+EMP-B5A47C7553D6,Wawanesa Specialty Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×4,503×1"
+EMP-A65F6BE3452F,Wealth One Bank of Canada,unresolved,,,,,,,"候选官网未能确认。503×3,连接失败×1"
+EMP-D48DD077969E,Wealthforce Inc.,unresolved,,,,,,,候选官网未能确认。503×3
+EMP-641F2EC283AD,Wealthsimple Investment Inc.,manual,https://www.wealthsimple.com/,https://www.wealthsimple.com/en-ca/careers,manual,jobs.ashbyhq.com,site,Work with us | Wealthsimple,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。
+EMP-6E3736247596,Wealthsimple Investments Inc.,manual,https://www.wealthsimpleinvestments.com,https://www.wealthsimple.com/en-ca/careers,manual,jobs.ashbyhq.com,CIRO,Work with us | Wealthsimple,打开招聘页，按 Canada / Toronto 和雇主名筛选，确认法人。
+EMP-BF5B3BEBC840,Webull Canada Crypto Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-9257C786AE31,Webull Securities (Canada) Limited,unresolved,,,,,,,"候选官网未能确认。503×2,连接失败×2"
+EMP-43FA1BA3A525,Wellington-Altus Private Wealth Inc.,unresolved,,,,,,,"候选官网未能确认。403×1,连接失败×1,503×1"
+EMP-62FD6C786034,Wells Fargo,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-4A0FBD1995C7,"Wells Fargo Bank, National Association",unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-BBE91A7ED983,"Wells Fargo Securities Canada, Ltd.",unresolved,,,,,,,"候选官网未能确认。503×3,连接失败×2"
+EMP-D4281D0127D0,Wesdome Gold Mines,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-CE3EA91B8AAC,West Shefford Food Company Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-023613D3B153,WestAg Solutions,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-065A8FABC00F,Westaqua Commodity Group Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-EEE24C799380,Western Harvest Bean ULC,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-633F83028076,Western Surety Company,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-01B73872F62E,Westland Agro Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-742FA7E8FE0B,Westlock Terminals (NGC) Ltd.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-ECD8A63D37FF,Westmor Terminals Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-D14FB19A20B0,Westmorland Fisheries Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-17AE787371CA,Weston Premium Woods,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-5EE13B67FDD1,Westwood AG Exchange ULC,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-BCC1D337353A,Weyerhaeuser Company Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-062F3E1F76E1,WFG Securities Inc.,unresolved,,,,,,,"候选官网未能确认。403×1,连接失败×2"
+EMP-3EC296258BDA,White River Forest Products Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-997193CE3289,Whitecap International Seafood Exporters Inc.,unresolved,,,,,,,原始来源未提供招聘入口，未找到可交叉验证的官方域名
+EMP-892ECDC17592,Whitecap Resources Inc.,legacy_home,,https://www.wcap.ca/,manual,wcap.wd10.myworkdayjobs.com,mappings.csv,Home :: Whitecap Resources Inc,仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-37FBF399AB71,Williams Operating Corporation,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-3DBF2B2F0E19,WIN Commerce,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-CD686F72630C,Windsor Family Credit Union Limited,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-161608E5096B,Windsor Family Credit Union Ltd,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×3"
+EMP-68669A83985A,Windsor Family CU Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-9FD3D50B9DC0,Winoa Canada Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-82F7C4282617,Wiseday Financial Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-960BA52CDA40,Woodside Energy (Canada) Corporation,legacy_home,,https://www.woodside.com/,manual,,mappings.csv,Woodside Energy - A Global Energy Company,仅原站点可达。人工查页尾或站内搜索 Careers / Emplois
+EMP-21E34AD685CF,World Link Food Distributors Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-3D1BB12E2D7E,World-Kinect Energy Services,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×1"
+EMP-DFD39BCBCA10,Worldsource Financial Management Inc.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-043A45FC0343,Worldsource Wealth Management Inc.,unresolved,,,,,,,"候选官网未能确认。503×1,连接失败×2"
+EMP-4577B2BB6E42,Wynward Insurance Group,unresolved,,,,,,,候选官网未能确认。503×4
+EMP-6776A677E140,XL Reinsurance America Inc.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-C8F6069286A5,XL Specialty Insurance Company,unresolved,,,,,,,候选官网未能确认。连接失败×4
+EMP-3150EB0DBF2F,"XOOM Energy ONT, ULC",unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-BDF22A5E4CBE,"XOOM Energy, LLC",unresolved,,,,,,,候选官网未能确认。503×2
+EMP-2B72FDBF1A59,XPT Grain Inc.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-3F2360FD94E6,Your Credit Union Ltd,unresolved,,,,,,,"候选官网未能确认。连接失败×1,503×4"
+EMP-79F0D3CA7EF1,Your CU Ltd.,unresolved,,,,,,,候选官网未能确认。503×2
+EMP-52E4AD3C6723,Your Neighbourhood Credit Union Ltd,unresolved,,,,,,,候选官网未能确认。503×5
+EMP-244F1F02590C,Your Neighbourhood CU Ltd.,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×1"
+EMP-C0006E2E45EC,Zalev Brothers Co.,unresolved,,,,,,,候选官网未能确认。连接失败×2
+EMP-417049BCFF2E,Zenith Insurance Company,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×2"
+EMP-8A9B164F48B9,Zurich Insurance Company Ltd,unresolved,,,,,,,"候选官网未能确认。连接失败×2,503×3"
