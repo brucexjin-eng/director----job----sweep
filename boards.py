@@ -2,23 +2,55 @@ import html
 import json
 import re
 import time
-from datetime import datetime
+import threading
+from email.utils import parsedate_to_datetime
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, unquote
 from urllib.request import Request, urlopen
 from bs4 import BeautifulSoup
 
 
+_workday_lock = threading.Lock()
+_blocked = False
+
+
+def delay(value):
+    try:
+        return max(0, int(value))
+    except ValueError:
+        return max(0, parsedate_to_datetime(value).timestamp() - time.time())
+
+
 def get(url, payload=None):
+    global _blocked
+    if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
+        with _workday_lock:
+            if _blocked:
+                raise RuntimeError('Workday paused after repeated HTTP 429')
+            try:
+                return request(url, payload, 1.2)
+            except HTTPError as e:
+                if e.code == 429:
+                    _blocked = True
+                raise
+    return request(url, payload, .35)
+
+
+def request(url, payload, interval):
     for attempt in range(3):
         try:
-            time.sleep(.35)
+            time.sleep(interval)
             with urlopen(Request(url, data=json.dumps(payload).encode() if payload else None, headers={"Content-Type":"application/json"} | {'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
                 return r.read().decode('utf8', 'replace')
         except HTTPError as e:
             if e.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
                 raise
-            time.sleep(min(60, int(e.headers.get('Retry-After', '2'))))
+            wait = delay(e.headers.get('Retry-After', '2'))
+            if e.code == 429:
+                wait = max(wait, 20 * (attempt + 1))
+            if wait > 180:
+                raise
+            time.sleep(wait)
         except OSError:
             if attempt == 2:
                 raise

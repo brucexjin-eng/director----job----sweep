@@ -80,3 +80,15 @@ class Tests(unittest.TestCase):
     def test_discovery(self):
         from discover import slug
         self.assertEqual(slug('Shakepay Inc.'),'shakepay')
+
+    @patch('boards._blocked',False)
+    @patch('boards.time.sleep')
+    @patch('boards.urlopen')
+    def test_throttle(self, fetch, sleep):
+        fetch.side_effect = HTTPError('https://example.org',429,'busy',{'Retry-After':'10'},None)
+        with self.assertRaises(HTTPError):
+            boards.get('https://td.wd3.myworkdayjobs.com/jobs')
+        with self.assertRaises(RuntimeError):
+            boards.get('https://bmo.wd3.myworkdayjobs.com/jobs')
+        self.assertEqual(fetch.call_count,3)
+        sleep.assert_any_call(40)
