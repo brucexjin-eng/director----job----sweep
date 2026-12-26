@@ -70,6 +70,8 @@ def day(raw):
 
 def scan(key):
     kind, url = key
+    if kind == 'manual':
+        return key, ('manual_required', {}, [])
     items, errors = {}, []
     try:
         for link, title, loc, body, raw in boards.listings(kind, url):
@@ -169,8 +171,25 @@ def run(today):
             dest.append([' | '.join(sorted(ids)), ' | '.join(sorted(names)), *rest])
         for name, data in [('jobs',selected),('review',review)]:
             write(name,'board_employer_ids board_names title location date basis evidence official_jd',data)
+        # Every unscanned or partly scanned legal employer remains in the fallback queue.
+        # source_url is a directory lead only, never a verified career endpoint.
+        reasons = {
+            'unmapped': 'Locate official employer site and careers or recruitment contact; verify identity',
+            'manual_required': 'Inspect official site or unsupported recruitment portal directly; follow all relevant pages',
+            'unsupported': 'Inspect official ATS with manual web review; develop adapter when permitted',
+            'failed': 'Retry permitted access or manually inspect official website; do not infer no vacancies',
+            'partial': 'Finish missing pages and relevant JD review manually'
+        }
+        pending = []
+        for r in rows:
+            status = audit.get(r['employer_id'], ['unmapped'])[0]
+            if status != 'listed':
+                pending.append([r['employer_id'], r['employer_name'], r['category'],
+                                r['verified_endpoint'], r.get('source_url', ''), status,
+                                reasons.get(status, 'Verify official source manually'), now])
+        write('manual_queue', 'employer_id employer_name category official_endpoint directory_lead auto_status next_action queue_date', pending)
         stats = Counter(row[6] for row in report)
-        summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review))
+        summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review), manual_queue=len(pending))
         Path('out/summary.json').write_text(json.dumps(summary,indent=2))
         print(summary)
     db.close()
