@@ -82,6 +82,8 @@ class Tests(unittest.TestCase):
         from discover import slug
         self.assertEqual(slug('Shakepay Inc.'),'shakepay')
 
+    @patch('boards._rate_events',0)
+    @patch('boards._next_allowed',0)
     @patch('boards._blocked',set())
     @patch('boards.time.sleep')
     @patch('boards.urlopen')
@@ -91,8 +93,10 @@ class Tests(unittest.TestCase):
             boards.get('https://td.wd3.myworkdayjobs.com/jobs')
         with self.assertRaises(RuntimeError):
             boards.get('https://td.wd3.myworkdayjobs.com/jobs')
-        self.assertEqual(fetch.call_count,3)
-        sleep.assert_any_call(40)
+        self.assertEqual(fetch.call_count,1)
+        self.assertGreater(boards._next_allowed, boards.time.monotonic()+55)
+        boards.pace_workday()
+        self.assertGreater(sleep.call_args.args[0],55)
 
         with patch('boards.request', return_value='ok') as request:
             self.assertEqual(boards.get('https://bmo.wd3.myworkdayjobs.com/jobs'), 'ok')
