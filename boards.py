@@ -12,6 +12,19 @@ from bs4 import BeautifulSoup
 
 _workday_lock = threading.Lock()
 _blocked = set()
+_host_locks = {}
+_deadline = None
+
+
+def start_budget(seconds):
+    global _deadline
+    _deadline = time.monotonic() + seconds
+
+
+def check_budget():
+    if _deadline is not None and time.monotonic() >= _deadline:
+        raise TimeoutError('Run budget exhausted; retain for retry')
+
 
 
 def delay(value):
@@ -22,9 +35,11 @@ def delay(value):
 
 
 def get(url, payload=None):
-    global _blocked
+    check_budget()
     if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
         with _workday_lock:
+            lock = _host_locks.setdefault(urlsplit(url).netloc, threading.Lock())
+        with lock:
             if urlsplit(url).netloc in _blocked:
                 raise RuntimeError('Workday paused after repeated HTTP 429')
             try:
@@ -39,6 +54,7 @@ def get(url, payload=None):
 def request(url, payload, interval):
     for attempt in range(3):
         try:
+            check_budget()
             time.sleep(interval)
             with urlopen(Request(url, data=json.dumps(payload).encode() if payload else None, headers={"Content-Type":"application/json"} | {'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
                 return r.read().decode('utf8', 'replace')
@@ -66,6 +82,13 @@ def plain(s):
 
 
 def board(kind, url):
+    parsed = urlsplit(url)
+    if kind == 'manual' and parsed.scheme == 'https':
+        m = re.fullmatch(r'/(?:[a-z]{2}-[A-Z]{2}/)?([A-Za-z0-9_-]+)(?:/jobs)?/?', parsed.path)
+        if m and re.fullmatch(r'[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com', parsed.netloc):
+            return 'workday', 'https://' + parsed.netloc + '/' + m[1]
+        if parsed.netloc in ('boards.greenhouse.io','job-boards.greenhouse.io') and re.fullmatch(r'/[\w-]+/?',parsed.path):
+            kind, url = 'greenhouse_html', 'https://' + parsed.netloc + parsed.path
     if kind == 'greenhouse_html':
         url = 'https://boards-api.greenhouse.io/v1/boards/' + url.rstrip('/').split('/')[-1] + '/jobs'
         kind = 'greenhouse_json'
@@ -156,6 +179,10 @@ def workday(url):
         data = json.loads(get(cxs(url)+'/jobs',dict(appliedFacets=facets, limit=20, offset=len(seen), searchText='')))
         if total is None:
             total = data['total']
+            if type(total) is not int or total < 0:
+                raise ValueError('invalid Workday total')
+        if not isinstance(data['jobPostings'], list) or len(seen)+len(data['jobPostings']) > total:
+            raise ValueError('Workday count mismatch')
         if total and not data['jobPostings']:
             raise ValueError('short Workday page')
         for j in data['jobPostings']:
