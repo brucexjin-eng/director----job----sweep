@@ -69,6 +69,8 @@ def board(kind, url):
     if kind == 'greenhouse_html':
         url = 'https://boards-api.greenhouse.io/v1/boards/' + url.rstrip('/').split('/')[-1] + '/jobs'
         kind = 'greenhouse_json'
+    if kind == 'manual' and urlsplit(url).netloc == 'jobs.ashbyhq.com' and len(urlsplit(url).path.strip('/').split('/')) == 1:
+        return 'ashby', 'https://api.ashbyhq.com/posting-api/job-board/' + urlsplit(url).path.strip('/')
     return kind, url
 
 
@@ -82,6 +84,17 @@ def listings(kind, url):
             raise ValueError('truncated board')
         for j in data['jobs']:
             yield j['absolute_url'], j['title'], j['location']['name'], plain(j['content']), j.get('first_published') or ''
+    elif kind == 'ashby':
+        data = json.loads(get(url))
+        if not isinstance(data.get('jobs'), list):
+            raise ValueError('missing Ashby job list')
+        for j in data['jobs']:
+            if not j.get('isListed', True):
+                continue
+            loc = ' / '.join([j.get('location') or ''] + [x.get('location','') for x in j.get('secondaryLocations',[])])
+            if j.get('isRemote'):
+                loc += ' Remote'
+            yield j['jobUrl'], j['title'], loc, j.get('descriptionPlain') or plain(j.get('descriptionHtml','')), j.get('publishedAt') or ''
     elif kind == 'lever':
         # No skip or limit requests the full public feed.
         for j in json.loads(get(url)):
