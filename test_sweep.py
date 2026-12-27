@@ -67,9 +67,10 @@ class Tests(unittest.TestCase):
     @patch('boards.get')
     def test_workday(self, get):
         get.side_effect = ['{"total":2,"jobPostings":[{"externalPath":"/job/a","title":"Trader","locationsText":"Toronto"}]}',
-                           '{"jobPostings":[{"externalPath":"/job/b","title":"Trader","locationsText":"Toronto"}]}']
+                           '{"jobPostings":[{"externalPath":"/job/b","title":"Trader"}]}']
         jobs = list(boards.workday('https://td.wd3.myworkdayjobs.com/TD_Bank_Careers'))
         self.assertEqual(len(jobs),2)
+        self.assertEqual(jobs[1][2],"")
         self.assertEqual(get.call_args.args[1]['offset'],1)
 
     def test_strict(self):
