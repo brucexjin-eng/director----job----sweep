@@ -1,30 +1,30 @@
 # 招聘入口核验
 
-[全表](all.csv) 按 employer_id 与主表和 [入口映射](../mappings.csv) 连接。[例外清单](exceptions.csv) 收录缺少入口或需要复核的 ID。[本轮来源](sources.csv) 逐家记录 246 条由公开招聘资料找到的筛查路径。batch1 至 batch5 和 recheck.csv 是历史快照。
+[全表](all.csv) 覆盖 1,549 个唯一 employer_id。[映射](../mappings.csv) 有 901 个 ID，共用 626 个网址。648 个 ID 尚无可登记的路径，其中 94 个有网站，554 个尚未确认适用入口。筛查路径数不能用来推算在招企业数。
 
-本轮从 444 条映射开始，先录入 112 条加拿大公开清单匹配，再加 55 条 ATS 目录匹配，第三批补入 79 条。合计 690 个 ID、476 个不同网址。仍有 859 个 ID 未映射。每个 ID 单独保留，集团共用网址不代表所有关联法人在招。
+[原来缺少映射的 859 家](review859.csv) 中，58 家已访问品牌招聘或招募页，150 家有公开目录或关联品牌线索，4 家只确认招聘导航，647 家仍缺路径。另从原 690 条中撤下 1 条失效记录。五条返回 404 或 410 的旧网址见[撤下记录](retired.csv)，其中 Canada Trust 改用 TD 集团职位板。历史 batch 和 recheck 文件仅供追溯。
 
-|状态|ID 数|核验范围|
+## 如何筛查
+
+- 查找 employer_id，对照 [HTTP 复测](http.csv) 和[公开来源](sources.csv)。[例外清单](exceptions.csv) 包括下表最后六类及其他本次未返回 200 的记录，去重后共 1,420 家。未列入例外也不能证明正在招聘。
+- 本次按网址去重请求，按 ID 计有 495 条返回 200，380 条返回 503，其余 26 条为拒绝访问、连接失败或其他响应。503 集中出现，可能与访问环境有关。200 可能只是网页框架、跳转或验证页。
+- http.csv 中 ats_candidates 是页面链接或资源中发现的候选地址。unchecked 表示未另行请求。请核对雇主、加拿大地点和职位详情。没有观察到 ATS 不能证明没有 ATS。新登记路径全部采用 manual，未启用新的自动适配器。
+- review859.csv 的 candidate_sites 包括按名称推测的域名，可能属于同名机构。job_bank_query 和 web_query 是人工检索快捷链接，未逐条核实其搜索结果。它们均不作为招聘入口。review 和全表的 review_zh 说明证据或缺口。
+
+|状态|ID 数|证据范围|
 |---|---:|---|
-|manual|204|此前从站点跟进过招聘内容。部分仅为顾问招募|
+|manual|262|曾访问招聘或招募内容，部分仅为顾问加盟|
 |group|83|共用 evidence 所指 ID 的招聘板|
-|legacy_http|49|原非人工入口曾返回 HTTP 200，未验证完整职位列表|
+|legacy_http|49|原自动入口曾返回 200|
 |legacy_manual|51|原人工入口曾可访问|
-|indexed|246|公开资料列出的招聘页或 ATS。本轮未能实时验证，全部使用 manual 并保留在例外清单|
-|manual_nav|31|官网快照有招聘导航或说明，目标页未验证|
-|legacy_home|19|旧映射仅确认过站点可访问|
-|legacy_failed|7|原入口复核失败，保留原始记录|
-|home_only|103|已登记网站，缺少可核实的招聘路径|
-|unresolved|756|未确认适用入口，原因见 review_zh|
+|indexed|395|目录、关联品牌或集团路径，须核实法人及适用地区|
+|manual_nav|35|站点有招聘导航或说明，目标页待核实|
+|legacy_home|19|旧记录仅确认过网站可访问|
+|legacy_failed|7|原入口复核失败|
+|home_only|94|已有网站，招聘路径待确认|
+|unresolved|554|无法确认入口或原入口失效|
 
-最后六类共 1162 个 ID。manual 由人工复查，不计为自动扫描成功。verified_endpoint 为既有字段名，实际证据等级须结合 status 判断。
-
-## 复查方法
-
-优先从 sources.csv 的 referring_page 跟进到 screening_url。核对品牌、雇佣法人、地区和职位详情，并检查是否存在重定向、失效或仅面向特定人群的页面。official_domain_reported、platform_reported 是资料所列的域名及平台或采集器名称。additional_reference 可能引用相同上游，不能直接算独立验证。部分记录为全球、集团或校园招聘页。网页直接访问受限，HTTP 503 或连接失败不能证明停止招聘。
-
-历史记录的 ats_host_observed 可能含资源或其他地区服务。ats_links_observed 和 ats_http 顺序对应。未观察到 ATS 不能证明没有 ATS。directory_lead_unverified 和历史 recheck.csv 中的 navigation_links_unverified 只作线索。
-
+状态反映登记时的证据，最新访问结果以 http.csv 为准。verified_endpoint 为历史字段名。
 ## 来源和许可
 
 来源链接逐条列于 sources.csv。主要依据包括 [Job-board](https://github.com/jologuevarra555-hue/Job-board/blob/HEAD/sources.json)、[Pathfinder](https://github.com/PDixant/Pathfinder/blob/HEAD/companies.csv)、[Campus Employers](https://github.com/RuiquanQiao/campus-employers/tree/HEAD/data/ca) 和公开职位记录。
