@@ -109,3 +109,16 @@ class Tests(unittest.TestCase):
     def test_bad_total(self, get):
         with self.assertRaises(ValueError):
             list(boards.workday('https://td.wd3.myworkdayjobs.com/Jobs'))
+
+    @patch('boards.get')
+    def test_workday_unknown_country_filter(self, get):
+        url = 'https://example.wd1.myworkdayjobs.com/Jobs'
+        for first in (HTTPError(url,400,'invalid filter',{},None), '{"total":0,"jobPostings":[]}'):
+            get.reset_mock()
+            get.side_effect = [first,'{"total":0,"jobPostings":[]}']
+            self.assertEqual(list(boards.workday(url)),[])
+            self.assertEqual(get.call_count,2)
+            self.assertEqual(get.call_args.args[1]['appliedFacets'],{})
+        get.side_effect = HTTPError(url,429,'busy',{},None)
+        with self.assertRaises(HTTPError):
+            list(boards.workday(url))
