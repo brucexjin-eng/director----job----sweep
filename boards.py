@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 
 _workday_lock = threading.Lock()
-_blocked = False
+_blocked = set()
 
 
 def delay(value):
@@ -25,13 +25,13 @@ def get(url, payload=None):
     global _blocked
     if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
         with _workday_lock:
-            if _blocked:
+            if urlsplit(url).netloc in _blocked:
                 raise RuntimeError('Workday paused after repeated HTTP 429')
             try:
                 return request(url, payload, 1.2)
             except HTTPError as e:
                 if e.code == 429:
-                    _blocked = True
+                    _blocked.add(urlsplit(url).netloc)
                 raise
     return request(url, payload, .35)
 
