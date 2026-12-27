@@ -12,7 +12,28 @@ from bs4 import BeautifulSoup
 
 _workday_lock = threading.Lock()
 _blocked = set()
-_host_locks = {}
+_workday_gate = threading.Lock()
+_next_allowed = 0.0
+_rate_events = 0
+
+
+def pace_workday():
+    global _next_allowed
+    with _workday_gate:
+        pause = _next_allowed - time.monotonic()
+        if pause > 0:
+            if _deadline is not None and time.monotonic() + pause >= _deadline:
+                raise TimeoutError('Workday cooldown exceeds remaining run budget')
+            time.sleep(pause)
+        check_budget()
+        _next_allowed = time.monotonic() + 2.5
+
+
+def cool_down(seconds):
+    global _next_allowed, _rate_events
+    with _workday_gate:
+        _rate_events += 1
+        _next_allowed = max(_next_allowed, time.monotonic() + max(seconds, min(600, 60 * 2 ** min(4, _rate_events-1))))
 _deadline = None
 
 
@@ -38,8 +59,6 @@ def get(url, payload=None):
     check_budget()
     if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
         with _workday_lock:
-            lock = _host_locks.setdefault(urlsplit(url).netloc, threading.Lock())
-        with lock:
             if urlsplit(url).netloc in _blocked:
                 raise RuntimeError('Workday paused after repeated HTTP 429')
             try:
@@ -55,10 +74,16 @@ def request(url, payload, interval):
     for attempt in range(3):
         try:
             check_budget()
-            time.sleep(interval)
+            if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
+                pace_workday()
+            else:
+                time.sleep(interval)
             with urlopen(Request(url, data=json.dumps(payload).encode() if payload else None, headers={"Content-Type":"application/json"} | {'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
                 return r.read().decode('utf8', 'replace')
         except HTTPError as e:
+            if e.code == 429 and urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
+                cool_down(delay(e.headers.get('Retry-After', '60')))
+                raise
             if e.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
                 raise
             wait = delay(e.headers.get('Retry-After', '2'))
