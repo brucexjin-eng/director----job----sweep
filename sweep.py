@@ -73,6 +73,7 @@ def scan(key):
     if kind == 'manual':
         return key, ('manual_required', {}, [])
     items, errors = {}, []
+    checked = 0
     try:
         for link, title, loc, body, raw in boards.listings(kind, url):
             items[link] = None
@@ -98,6 +99,7 @@ def scan(key):
                         loc = body[:450]
                 if not body.strip():
                     raise ValueError('empty description')
+                checked += 1
                 if target(loc):
                     proof = evidence(title, body)
                     if proof:
@@ -109,7 +111,7 @@ def scan(key):
     state = ('partial' if items else 'failed') if errors else 'listed'
     if kind in ('adp','cornerstone','dayforce'):
         state = 'unsupported'
-    print(url, state, len(items), errors[:1], flush=True)
+    print(url, state, len(items), 'descriptions_read', checked, errors[:1], flush=True)
     return key, (state, items, errors)
 
 
@@ -127,7 +129,9 @@ def run(today):
     groups = defaultdict(list)
     for r in rows:
         if r['verified_endpoint']:
-            groups[boards.board(r['adapter'], r['verified_endpoint'])].append(r)
+            key = boards.board(r['adapter'], r['verified_endpoint'])
+            # Keep the original URL and adapter in the employer registry.
+            groups[key].append(r)
     db = sqlite3.connect('history.sqlite')
     with db:
         db.executescript("""
@@ -190,10 +194,15 @@ def run(today):
         write('manual_queue', 'employer_id employer_name category official_endpoint directory_lead auto_status next_action queue_date', pending)
         stats = Counter(row[6] for row in report)
         summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review), manual_queue=len(pending))
+        stats_by_board = Counter(result[0] for result in results.values())
+        summary.update(unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
+        write('board_audit','adapter endpoint status employer_count listings errors',
+              [[k[0],k[1],v[0],len(groups[k]),len(v[1]),len(v[2])] for k,v in results.items()])
         Path('out/summary.json').write_text(json.dumps(summary,indent=2))
         print(summary)
     db.close()
 
 
 if __name__ == '__main__':
+    boards.start_budget(39 * 60)
     run(datetime.now(TZ).date())
