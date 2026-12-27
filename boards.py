@@ -200,4 +200,4 @@ def workday(url):
             if path in seen:
                 raise ValueError('Workday page shifted')
             seen.add(path)
-            yield url+path, j['title'], j['locationsText'], None, ''
+            yield url+path, j['title'], j.get('locationsText') or '', None, ''
