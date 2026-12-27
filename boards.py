@@ -176,7 +176,17 @@ def workday(url):
     seen = set()
     total = None
     while total is None or len(seen) < total:
-        data = json.loads(get(cxs(url)+'/jobs',dict(appliedFacets=facets, limit=20, offset=len(seen), searchText='')))
+        try:
+            data = json.loads(get(cxs(url)+'/jobs',dict(appliedFacets=facets, limit=20, offset=len(seen), searchText='')))
+        except HTTPError as exc:
+            if exc.code != 400 or not facets or total is not None:
+                raise
+            # Country facet names differ by tenant. Retry the public unfiltered list once.
+            facets = {}
+            continue
+        if total is None and facets and data.get('total') == 0 and data.get('jobPostings') == []:
+            facets = {}
+            continue
         if total is None:
             total = data['total']
             if type(total) is not int or total < 0:
