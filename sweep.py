@@ -143,8 +143,11 @@ def run(today):
         cutoff = (today-timedelta(days=29)).isoformat()
         now = today.isoformat()
         db.execute('DELETE FROM snapshots WHERE day < ?', (cutoff,))
+        # Avoid spending the whole run on the same large boards each day.
+        last_ok = dict(db.execute("SELECT endpoint, MAX(day) FROM snapshots WHERE state='listed' GROUP BY endpoint"))
+        order = sorted(groups, key=lambda k: (last_ok.get(k[1], ''), k[0] == 'workday'))
         with ThreadPoolExecutor(6) as pool:
-            results = dict(pool.map(scan, groups))
+            results = dict(pool.map(scan, order))
         audit, jobs = {}, {}
         for key, members in groups.items():
             state, items, errors = results[key]
