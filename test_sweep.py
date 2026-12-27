@@ -81,7 +81,7 @@ class Tests(unittest.TestCase):
         from discover import slug
         self.assertEqual(slug('Shakepay Inc.'),'shakepay')
 
-    @patch('boards._blocked',False)
+    @patch('boards._blocked',set())
     @patch('boards.time.sleep')
     @patch('boards.urlopen')
     def test_throttle(self, fetch, sleep):
@@ -89,6 +89,23 @@ class Tests(unittest.TestCase):
         with self.assertRaises(HTTPError):
             boards.get('https://td.wd3.myworkdayjobs.com/jobs')
         with self.assertRaises(RuntimeError):
-            boards.get('https://bmo.wd3.myworkdayjobs.com/jobs')
+            boards.get('https://td.wd3.myworkdayjobs.com/jobs')
         self.assertEqual(fetch.call_count,3)
         sleep.assert_any_call(40)
+
+        with patch('boards.request', return_value='ok') as request:
+            self.assertEqual(boards.get('https://bmo.wd3.myworkdayjobs.com/jobs'), 'ok')
+            request.assert_called_once()
+
+    def test_routes(self):
+        base = 'https://tcenergy.wd3.myworkdayjobs.com'
+        self.assertEqual(boards.board('manual',base+'/en-US/Jobs?filter=x'), ('workday',base+'/Jobs'))
+        for u in (base+'/Jobs/job/1','https://example.org/Jobs'):
+            self.assertEqual(boards.board('manual',u),('manual',u))
+        self.assertEqual(boards.board('manual','https://job-boards.greenhouse.io/pine'),
+                         ('greenhouse_json','https://boards-api.greenhouse.io/v1/boards/pine/jobs'))
+
+    @patch('boards.get', return_value='{"total":0,"jobPostings":[{"externalPath":"/job/a","title":"Trader","locationsText":"Toronto"}]}')
+    def test_bad_total(self, get):
+        with self.assertRaises(ValueError):
+            list(boards.workday('https://td.wd3.myworkdayjobs.com/Jobs'))
