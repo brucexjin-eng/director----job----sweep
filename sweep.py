@@ -152,6 +152,8 @@ def scan(key):
     except Exception as e:
         errors.append(str(e))
     state = ('partial' if items else 'failed') if errors else 'listed'
+    if not items and any(e.startswith(('Run budget exhausted','Workday cooldown exceeds')) for e in errors):
+        state = 'deferred'
     if kind in ('adp','cornerstone','dayforce'):
         state = 'unsupported'
     print(url, state, len(items), 'descriptions_read', checked, errors[:1], flush=True)
@@ -189,7 +191,10 @@ def run(today):
         db.execute('DELETE FROM snapshots WHERE day < ?', (cutoff,))
         # Avoid spending the whole run on the same large boards each day.
         last_ok = dict(db.execute("SELECT endpoint, MAX(day) FROM snapshots WHERE state='listed' GROUP BY endpoint"))
-        order = sorted(groups, key=lambda k: (last_ok.get(k[1], ''), k[0] == 'workday'))
+        # Count only attempts, never pure budget deferrals. A denied board
+        # should not consume the first slot again every morning.
+        last_try = dict(db.execute("SELECT endpoint,MAX(day) FROM snapshots WHERE state NOT IN ('deferred','manual_required','unsupported') GROUP BY endpoint"))
+        order = sorted(groups, key=lambda k: (last_try.get(k[1], ''), last_ok.get(k[1], ''), k[0]=='workday'))
         # Workday has a shared cooldown. Keep other providers moving.
         with ThreadPoolExecutor(5) as pool, ThreadPoolExecutor(3) as wd:
             futures = [(wd if k[0]=='workday' else pool).submit(scan,k) for k in order]
@@ -251,6 +256,7 @@ def run(today):
             'manual_required': 'Inspect official site or unsupported recruitment portal directly; follow all relevant pages',
             'unsupported': 'Inspect official ATS with manual web review; develop adapter when permitted',
             'failed': 'Retry permitted access or manually inspect official website; do not infer no vacancies',
+            'deferred': 'Budget or cooldown prevented listing. Prioritize next run; no vacancy inference',
             'partial': 'Finish missing pages and relevant JD review manually'
         }
         pending = []
