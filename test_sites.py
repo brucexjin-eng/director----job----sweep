@@ -155,3 +155,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(sites.read('https://example.org',900)[1],'Careers'*100)
         with self.assertRaises(ValueError):
             sites.read('https://example.org',50)
+
+    def test_supplement(self):
+        from workday_review import pending
+        import sweep
+        rows=sweep.roster()
+        groups=pending(rows,[])
+        key=next(k for k,v in groups.items() if len(v)>1)
+        prior=[dict(status='listed',effective_adapter='workday',effective_endpoint=key[1])]
+        self.assertNotIn(key,pending(rows,prior))
+        prior[0]['status']='partial'
+        self.assertEqual(groups,pending(rows,prior))
