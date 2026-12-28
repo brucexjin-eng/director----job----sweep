@@ -109,3 +109,27 @@ class SiteTests(unittest.TestCase):
             raise TimeoutError('Run budget exhausted; retain for retry')
         with patch('boards.listings',interrupted):
             self.assertEqual(sweep.scan(key)[1][0],'partial')
+
+    @patch('boards._consecutive_limits',0)
+    @patch('boards._next_allowed',0)
+    @patch('boards._blocked',set())
+    @patch('boards._rate_events',0)
+    @patch('boards.time.sleep')
+    @patch('boards.urlopen')
+    def test_workday_pause(self,fetch,sleep):
+        import sweep
+        from urllib.error import HTTPError
+        fetch.side_effect=HTTPError('https://example.org',429,'busy',{'Retry-After':'180'},None)
+        keys=[('workday',f'https://org{i}.wd1.myworkdayjobs.com/Jobs') for i in range(8)]
+        states=sweep.workday_batch(keys)
+        self.assertEqual(fetch.call_count,2)
+        self.assertEqual(sum(v[0]=='deferred' for v in states.values()),6)
+        self.assertGreaterEqual(boards.workday_metrics()['retry_after_seconds'],179)
+
+    @patch('boards.get')
+    def test_workday_first_page_once(self,get):
+        import sweep
+        get.return_value='{"total":1,"jobPostings":[{"externalPath":"/job/a","title":"Trader","locationsText":"London UK"}]}'
+        keys=[('workday',f'https://org{i}.wd1.myworkdayjobs.com/Jobs') for i in range(4)]
+        self.assertTrue(all(v[0]=='listed' for v in sweep.workday_batch(keys).values()))
+        self.assertEqual(get.call_count,4)
