@@ -109,6 +109,12 @@ def plain(s):
 def board(kind, url):
     parsed = urlsplit(url)
     if kind == 'manual' and parsed.scheme == 'https':
+        slug = parsed.path.strip('/')
+        if re.fullmatch('[A-Za-z0-9_-]+',slug):
+            if parsed.netloc == 'apply.workable.com':
+                return 'workable', 'https://www.workable.com/api/accounts/'+slug+'?details=true'
+            if parsed.netloc == 'careers.smartrecruiters.com':
+                return 'smartrecruiters', 'https://api.smartrecruiters.com/v1/companies/'+slug+'/postings'
         m = re.fullmatch(r'/(?:[a-z]{2}-[A-Z]{2}/)?([A-Za-z0-9_-]+)(?:/jobs)?/?', parsed.path)
         if m and re.fullmatch(r'[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com', parsed.netloc):
             return 'workday', 'https://' + parsed.netloc + '/' + m[1]
@@ -123,6 +129,49 @@ def board(kind, url):
 
 
 def listings(kind, url):
+    if kind == 'workable':
+        data = json.loads(get(url))
+        if not isinstance(data.get('jobs'),list):
+            raise ValueError('invalid Workable list')
+        by_id = {}
+        for j in data['jobs']:
+            first,places = by_id.setdefault(j['shortcode'],(j,[]))
+            if first['url']!=j['url'] or first['title']!=j['title']:
+                raise ValueError('conflicting Workable posting')
+            places.extend([j]+(j.get('locations') or []))
+        for j,places in by_id.values():
+            loc = ' / '.join(dict.fromkeys(', '.join(p[k] for k in ('city','state','country') if p.get(k)) for p in places))
+            if j.get('telecommuting') is True:
+                loc += ' Remote'
+            yield j['url'],j['title'],loc,plain(j.get('description') or ''),j.get('published_on') or ''
+        return
+    if kind == 'smartrecruiters':
+        seen = set()
+        total = None
+        while total is None or len(seen)<total:
+            data = json.loads(get(url+'?limit=100&offset='+str(len(seen))))
+            if total is None:
+                total = data['totalFound']
+            batch = data['content']
+            if (type(total)!=int or total<0 or data['totalFound']!=total or
+                    data['offset']!=len(seen) or not isinstance(batch,list) or
+                    len(seen)+len(batch)>total or (not batch and total)):
+                raise ValueError('invalid SmartRecruiters page')
+            for j in batch:
+                if j['id'] in seen or not re.fullmatch('[a-zA-Z0-9_-]+',j['id']):
+                    raise ValueError('invalid or repeated posting')
+                seen.add(j['id'])
+                post=json.loads(get(url+'/'+j['id']))
+                sections=post['jobAd']['sections']
+                body=plain(' '.join(v.get('text') or '' for v in sections.values() if isinstance(v,dict)))
+                p=post['location']
+                loc=', '.join(p[k] for k in ('city','region','country') if p.get(k))
+                if p.get('remote'):
+                    loc+=' Remote'
+                    if p.get('country','').lower()=='ca':
+                        loc+=' Canada'
+                yield post['postingUrl'],j['name'],loc,body,j.get('releasedDate') or ''
+        return
     if kind == 'workday':
         yield from workday(url)
         return
