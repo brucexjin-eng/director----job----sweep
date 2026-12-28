@@ -64,3 +64,21 @@ class SiteTests(unittest.TestCase):
                     self.assertIn('homepage',Path('out/site_checks.csv').read_text())
             finally:
                 os.chdir(original)
+
+    def test_portal_source_change(self):
+        import sweep
+        rows=sweep.roster()
+        links=sweep.linked_portals(rows)
+        if not links:
+            self.skipTest('No supplemental portals')
+        row=next(r for r in rows if r['employer_id'] in links)
+        row['verified_endpoint']='https://example.org/new'
+        self.assertNotIn(row['employer_id'],sweep.linked_portals(rows))
+
+    @patch('boards.get')
+    def test_smart_location(self,get):
+        get.return_value=json.dumps(dict(offset=0,totalFound=1,content=[
+            dict(id='2',name='Trader',location=dict(city='London',fullLocation='London UK'))]))
+        jobs=list(boards.listings('smartrecruiters','https://example.org',lambda loc: 'Toronto' in loc))
+        self.assertEqual(len(jobs),1)
+        self.assertEqual(get.call_count,1)
