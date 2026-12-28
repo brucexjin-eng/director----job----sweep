@@ -166,3 +166,10 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn(key,pending(rows,prior))
         prior[0]['status']='partial'
         self.assertEqual(groups,pending(rows,prior))
+
+    def test_large_boards_rotate(self):
+        import sweep
+        data=[(2,'A'),(15,'B'),(19,'C'),(900,'D'),(1200,'E')]
+        self.assertEqual(sweep.detail_order(data,0)[2][1],'D')
+        self.assertEqual(sweep.detail_order(data,1)[2][1],'E')
+        self.assertCountEqual(sweep.detail_order(data,1),data)
