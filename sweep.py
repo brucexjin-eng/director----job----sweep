@@ -95,7 +95,7 @@ def linked_portals(rows):
             if boards.board(r['adapter'],r['verified_endpoint'])[0] not in ('manual','adp','cornerstone','dayforce'):
                 continue
             if ref['endpoint'].startswith('https://') and ref['kind'] in {
-                    'oracle','bamboo','public_html','visible','successfactors','workday','greenhouse_json'}:
+                    'oracle','bamboo','public_html','visible','successfactors','workday','greenhouse_json','lever','smartrecruiters'}:
                 result[eid] = ref['kind'],ref['endpoint']
     return result
 
