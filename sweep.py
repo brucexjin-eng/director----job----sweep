@@ -61,6 +61,23 @@ def roster():
     return rows
 
 
+def linked_portals(rows):
+    # Retain the original source and ignore stale mappings when the source changes.
+    if not Path('portal_links.csv').exists():
+        return {}
+    by_id = {r['employer_id']: r for r in rows}
+    result = {}
+    for ref in read('portal_links.csv'):
+        eid = ref['employer_id']
+        r = by_id.get(eid)
+        if not r or r['adapter'] != 'manual' or r['verified_endpoint'] != ref['source']:
+            continue
+        key = boards.board('manual',ref['linked_board'])
+        if key[0] != 'manual':
+            result[eid] = key
+    return result
+
+
 def day(raw):
     for fmt in ('%Y-%m-%d', '%b %d, %Y', '%B %d, %Y'):
         try:
@@ -89,7 +106,7 @@ def scan(key):
     items, errors = {}, []
     checked = 0
     try:
-        for link, title, loc, body, raw in boards.listings(kind, url):
+        for link, title, loc, body, raw in boards.listings(kind, url, target):
             items[link] = None
             if loc and not target(loc) and not (kind == 'workday' and re.search('locations|remote',loc,re.I)):
                 continue
@@ -142,11 +159,12 @@ def run(today):
     Path('out').mkdir(exist_ok=True)
     rows = roster()
     groups = defaultdict(list)
+    linked = linked_portals(rows)
     for r in rows:
         if r['verified_endpoint']:
             key = boards.board(r['adapter'], r['verified_endpoint'])
             # Keep the original URL and adapter in the employer registry.
-            groups[key].append(r)
+            groups[linked.get(r['employer_id'],key)].append(r)
     db = sqlite3.connect('history.sqlite')
     with db:
         db.executescript("""
