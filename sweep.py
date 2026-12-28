@@ -11,7 +11,7 @@ import boards
 
 TZ = ZoneInfo('America/Toronto')
 GTA = re.compile(r'\b(Toronto|GTA|Mississauga|Brampton|Markham|Vaughan|Oakville|Burlington|Milton|Halton Hills|Caledon|Richmond Hill|Aurora|Newmarket|Georgina|King City|Stouffville|East Gwillimbury|Pickering|Ajax|Whitby|Oshawa|Clarington|Uxbridge|Scugog|Brock Township|Etobicoke|Scarborough|North York|Concord, ON|Woodbridge, ON)\b', re.I)
-FOCUS = re.compile(r'\b(trading|traders?|liquidity|treasury|funding|pricing|originations?|originators?|capital allocation|commercial (?:decisions?|strategy|underwriting)|deal desk)\b', re.I)
+FOCUS = re.compile(r'\b(trading|traders?|liquidity|treasury|funding|financing|mid-market lending|commercial lending|pricing|originations?|originators?|capital allocation|commercial (?:decisions?|strategy|underwriting)|deal desk)\b', re.I)
 ACTION = re.compile(r'\b(approv(?:e|es|ing)|execut(?:e|es|ing)|negotiat(?:e|es|ing)|recommend(?:s|ing|ations?)?|decid(?:e|es|ing)|allocat(?:e|es|ing)|set(?:s|ting)?|manag(?:e|es|ing)|own(?:s|ing)?|lead(?:s|ing)?|develop(?:s|ing)?|support(?:s|ing)?|inform(?:s|ing)?|driv(?:e|es|ing)|advis(?:e|es|ing))\b', re.I)
 OBJECT = re.compile(r'\b(trades?|transactions?|hedg(?:es?|ing)|positions?|mandates?|deals?|loans?|investments?|limits?|rates?|prices?|decisions?|strateg(?:y|ies)|capital|cash flows?|portfolios?|credit facilities|bids?)\b', re.I)
 
@@ -34,6 +34,8 @@ def evidence(title, body):
 
 
 def qualified(title, proof):
+    if proof.startswith('CHECK DEADLINE:'):
+        return False
     if re.search(r'technolog|engineering|software|data strategy|drive-by|trading applications',title+' '+proof,re.I):
         return False
     return bool(re.search(
@@ -65,6 +67,18 @@ def day(raw):
             return datetime.strptime(raw.split('T',1)[0] if raw[:1].isdigit() else raw, fmt).date().isoformat()
         except ValueError:
             pass
+    return ''
+
+
+def deadline_warning(body, posted, today):
+    match = re.search(r'application deadline\s*:\s*([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)',body,re.I)
+    if not match:
+        return ''
+    end = day('{} {}, {}'.format(*match.groups()))
+    if end and posted and end < posted:
+        return 'CHECK DEADLINE: '+end+' before posting. '
+    if end and end < today:
+        return 'CHECK DEADLINE: '+end+' elapsed. '
     return ''
 
 
@@ -102,8 +116,9 @@ def scan(key):
                 checked += 1
                 if target(loc):
                     proof = evidence(title, body)
-                    if proof:
-                        items[link] = [title, loc, day(raw), proof]
+                    warning = deadline_warning(body,day(raw),datetime.now(TZ).date().isoformat())
+                    if proof or (warning and FOCUS.search(title)):
+                        items[link] = [title, loc, day(raw), warning+proof]
             except Exception as e:
                 errors.append(f'{link} {e}')
     except Exception as e:
@@ -207,5 +222,27 @@ def run(today):
 
 
 if __name__ == '__main__':
+    import subprocess
+    import sys
     boards.start_budget(39 * 60)
-    run(datetime.now(TZ).date())
+    start = boards.time.monotonic()
+    pages = subprocess.Popen([sys.executable, 'inspect_sites.py'])
+    try:
+        run(datetime.now(TZ).date())
+        try:
+            code = pages.wait(timeout=max(0,40*60-(boards.time.monotonic()-start)))
+        except subprocess.TimeoutExpired:
+            code = 'timeout'
+        path = Path('out/summary.json')
+        summary = json.loads(path.read_text())
+        summary['site_checks_exit'] = code
+        if code == 0:
+            checks = read('out/site_checks.csv')
+            summary['site_checks_by_id'] = dict(Counter(r['status'] for r in checks))
+            summary['distinct_site_checks'] = len({r['endpoint'] for r in checks})
+        path.write_text(json.dumps(summary,indent=2))
+        print('Supplemental page checks (excluded from listed):',summary.get('site_checks_by_id',code))
+    finally:
+        if pages.poll() is None:
+            pages.kill()
+            pages.wait()
