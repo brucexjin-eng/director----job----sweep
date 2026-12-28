@@ -1,0 +1,66 @@
+import json
+import unittest
+from unittest.mock import patch
+import inspect_sites as sites
+import boards
+
+class SiteTests(unittest.TestCase):
+    def test_page(self):
+        x=sites.parse('https://example.org/','<a href="/job/127">Trader</a><iframe src="https://a.wd1.myworkdayjobs.com/Jobs"></iframe>')
+        self.assertEqual(x[0],'job_links')
+        self.assertIn('workday',x[2])
+        self.assertIn('https://example.org/job/127',x[6])
+        self.assertEqual(sites.parse('https://example.org','<div>careers</div>')[0],'page_only')
+        with self.assertRaises(ValueError):
+            sites.parse('https://example.org','<title>Access denied</title>')
+
+    @patch('boards.get')
+    def test_workable(self,get):
+        key=boards.board('manual','https://apply.workable.com/edc/?lng=en')
+        self.assertEqual(key[0],'workable')
+        j=dict(shortcode='a',url='https://example.org',title='Trader',city='Ottawa',locations=[dict(city='Toronto')],description='<p>test</p>')
+        get.return_value=json.dumps(dict(jobs=[j]))
+        self.assertIn('Toronto',list(boards.listings(*key))[0][2])
+        get.return_value=json.dumps(dict(jobs=[j,dict(j,city='Vaughan')]))
+        rows=list(boards.listings(*key))
+        self.assertEqual(len(rows),1)
+        self.assertIn('Vaughan',rows[0][2])
+
+    @patch('boards.get')
+    def test_smart(self,get):
+        key=boards.board('manual','https://careers.smartrecruiters.com/Test')
+        self.assertEqual(key[0],'smartrecruiters')
+        detail=dict(location=dict(city='Toronto'),jobAd=dict(sections=dict(jobDescription=dict(text='test'))),postingUrl='https://example.org')
+        page=dict(totalFound=2,offset=0,content=[dict(id='1',name='Trader')])
+        get.side_effect=map(json.dumps,[page,detail,dict(page,offset=1,content=[])])
+        it=boards.listings(*key)
+        self.assertEqual(next(it)[3],'test')
+        with self.assertRaises(ValueError):
+            next(it)
+
+    def test_deadline(self):
+        import sweep
+        flag=sweep.deadline_warning('Application Deadline: January 6th, 2026','2026-12-16','2026-12-27')
+        self.assertIn('before posting',flag)
+        self.assertFalse(sweep.qualified('Trader',flag+'Executing trades'))
+        self.assertFalse(sweep.deadline_warning('Application Deadline: January 12th, 2027','2026-12-15','2026-12-27'))
+
+    def test_check_queue(self):
+        from sweep import roster
+        from unittest.mock import patch
+        import os,tempfile
+        from pathlib import Path
+        original=os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                os.chdir(tmp)
+                Path('audit').mkdir()
+                Path('audit/all.csv').write_text('employer_id,status,website\n2,home_only,https://b.org/\n')
+                rows=[dict(employer_id=str(i),employer_name='Name',adapter=k,verified_endpoint=u)
+                      for i,k,u in [(1,'manual','https://a.org/'),(2,'',''),(3,'manual','https://a.org/'),(4,'','')]]
+                with patch('sweep.roster',return_value=rows),patch('inspect_sites.check',return_value=[]) as check:
+                    sites.run()
+                    self.assertEqual(check.call_count,2)
+                    self.assertIn('homepage',Path('out/site_checks.csv').read_text())
+            finally:
+                os.chdir(original)
