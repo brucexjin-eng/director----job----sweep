@@ -151,6 +151,18 @@ def board(kind, url):
 
 
 def listings(kind, url, region=None):
+    if kind=='visible':
+        from public_lists import visible
+        yield from visible(url,get)
+        return
+    if kind=='public_html':
+        from public_lists import static_jobs
+        yield from static_jobs(url,get)
+        return
+    if kind in ('oracle','bamboo'):
+        from public_lists import vacancies
+        yield from vacancies(kind,url,get)
+        return
     if kind == 'workable':
         data = json.loads(get(url))
         if not isinstance(data.get('jobs'),list):
@@ -235,8 +247,8 @@ def listings(kind, url, region=None):
         expected = None
         while True:
             page = soup(get(page_url))
-            label = page.select_one('.paginationLabel')
-            rows = page.select('tr.data-row')
+            label = page.select_one('#tile-search-results-label') or page.select_one('.paginationLabel')
+            rows = page.select('tr.data-row') or page.select('li.job-tile')
             if not rows or not label:
                 raise ValueError('missing results or pagination')
             start, end, total = map(int, re.findall(r'\d+', label.get_text().replace(',', ''))[:3])
@@ -250,7 +262,7 @@ def listings(kind, url, region=None):
                 if link in seen:
                     raise ValueError('duplicate page or changing results')
                 seen.add(link)
-                loc = row.select_one('.jobLocation')
+                loc = row.select_one('.jobLocation, .section-field.location, .section-field.multilocation')
                 date = row.select_one('.jobDate')
                 yield link, a.get_text(strip=True), loc.get_text(strip=True) if loc else '', None, date.get_text(strip=True) if date else ''
             if end >= total:
