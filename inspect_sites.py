@@ -17,6 +17,12 @@ def read(url,limit):
     with urlopen(Request(url,headers={'User-Agent':UA+'/1.0'}),timeout=10) as r:
         data=r.read(limit+1)
         if len(data)>limit: raise ValueError('page exceeds size limit')
+        if data.startswith(b'\x1f\x8b'):
+            import gzip,io
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+                data=stream.read(limit+1)
+            if len(data)>limit:
+                raise ValueError('expanded page exceeds size limit')
         return r.url,data.decode('utf8','replace')
 def get(url):
     u=urlsplit(url)
@@ -74,6 +80,8 @@ def run():
     audit = Path('audit/all.csv')
     homes = {r['employer_id']:r['website'] for r in csvread(audit)
              if r['status']=='home_only' and r['website']} if audit.exists() else {}
+    leads = {r['employer_id']:r['url'] for r in csvread('entry_review.csv')
+             if r['status']=='website_lead' and r['url'].startswith('https://')} if Path('entry_review.csv').exists() else {}
     groups=defaultdict(list)
     for r in roster():
         kind,url=boards.board(r['adapter'],r['verified_endpoint'])
@@ -81,6 +89,8 @@ def run():
             groups[url].append((r,'portal'))
         elif not url and r['employer_id'] in homes:
             groups[homes[r['employer_id']]].append((r,'homepage'))
+        elif not url and r['employer_id'] in leads:
+            groups[leads[r['employer_id']]].append((r,'unverified_website'))
     Path('out').mkdir(exist_ok=True)
     rows=[]
     with ThreadPoolExecutor(12) as pool:
