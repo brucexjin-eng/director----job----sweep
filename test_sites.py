@@ -133,3 +133,25 @@ class SiteTests(unittest.TestCase):
         keys=[('workday',f'https://org{i}.wd1.myworkdayjobs.com/Jobs') for i in range(4)]
         self.assertTrue(all(v[0]=='listed' for v in sweep.workday_batch(keys).values()))
         self.assertEqual(get.call_count,4)
+
+    def test_entry_review(self):
+        from pathlib import Path
+        import sweep
+        if not Path('entry_review.csv').exists():
+            self.skipTest('Review file not installed')
+        records=sweep.read('entry_review.csv')
+        self.assertEqual(len(records),639)
+        self.assertEqual(len({r['employer_id'] for r in records}),639)
+        ids={r['employer_id'] for r in sweep.roster()}
+        for r in records:
+            self.assertIn(r['employer_id'],ids)
+            self.assertEqual(r['url'].startswith('https://'),r['status'] in ('career_page','website_lead'))
+
+    @patch('inspect_sites.urlopen')
+    def test_compressed_site(self,opener):
+        import gzip
+        response=opener.return_value.__enter__.return_value
+        response.read.return_value=gzip.compress(b'Careers'*100)
+        self.assertEqual(sites.read('https://example.org',900)[1],'Careers'*100)
+        with self.assertRaises(ValueError):
+            sites.read('https://example.org',50)
