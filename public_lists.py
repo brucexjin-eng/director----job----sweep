@@ -1,6 +1,6 @@
 """Additional public recruitment lists. Totals are checked per board."""
 import json,re
-from urllib.parse import urlsplit,urljoin
+from urllib.parse import urlsplit,urljoin,quote
 import boards
 
 def route(url):
@@ -108,7 +108,24 @@ def static_jobs(url,get):
 
 # These sources expose real posting URLs but do not guarantee that all pages
 # or all jobs are public in the initial response. Never infer removals.
-VISIBLE = {
+CAREER_PATHS = {
+    'alcoenergycanada.com','www.breconfoods.com','cameronstephens.com','canammeats.com',
+    'canworld.com','pmrcc.com','www.suregoodfoods.com','www.tourmalineoil.com',
+    'www.ukrainiancu.com','carrieres.preverco.com',
+}
+OTHER_PATHS = {
+    'brettyoung.ca':r'/(?:[^/]+/)*[^/]*product-manager.*\.pdf$',
+    'buffalocreekmills.ca':r'/.*maintenance.*\.(?:pdf|docx?)$',
+    'canterra.com':r'/canterra-seeds/.+',
+    'champlainseafood.com':r'/job-posting/.+',
+    'thebumblebeecompany.com':r'/job-listings/[^/]+',
+    'firmcapital.com':r'/.*(?:manager|technician).*\.pdf$',
+    'parama.ca':r'/job-title-.+',
+    'phytokana.com':r'/.*plant-manager.*\.pdf$',
+    'scieriedion.com':r'/offre-demploi-.+',
+    'careers.societegenerale.com':r'/en/job-offers/.+',
+}
+VISIBLE = CAREER_PATHS | OTHER_PATHS.keys() | {
     'tre.tbe.taleo.net','fortrade.recruitee.com','ratehubinc.applytojob.com','spark-power.breezy.hr',
     'ats.rippling.com','bloomberg.avature.net','blackearth.com','www.atb.com','innudev.com','www.twpec.ca',
     'www.uni.ca','clients.njoyn.com','careers.benefactgroup.com','jobs.citi.com',
@@ -125,6 +142,13 @@ def visible(url,get):
     host=urlsplit(url).hostname
     if host not in VISIBLE:raise ValueError('unsupported list template')
     p=boards.soup(get(url))
+    if host=='canworld.com':
+        for row in p.select('li.article'):
+            title=row.select_one('h3.title')
+            if title and row.select_one('p.excerpt'):
+                label=title.get_text(' ',strip=True)
+                yield url+'#:~:text='+quote(label),label,'',row.get_text(' ',strip=True),''
+        raise ValueError('evergreen roles without individual posting dates')
     if host=='www.webull.com':url='https://ats.rippling.com/webull/jobs'
     seen=set()
     for a in p.select('a[href]'):
@@ -132,16 +156,23 @@ def visible(url,get):
         q=urlsplit(link)
         if q.scheme!='https' or q.username or link in seen:continue
         if q.hostname!=host and (host,q.hostname) not in {
-            ('careers.hdi.group','job.hdi.group'),('www.atb.com','careers.atb.com'),
+            ('canterra.com','www.agcareers.com'),('careers.hdi.group','job.hdi.group'),('www.atb.com','careers.atb.com'),
             ('blackearth.com','jobs.dayforcehcm.com'),('www.webull.com','ats.rippling.com'),('www.brookfield.com','brookfield.wd5.myworkdayjobs.com'),
             ('www.fnbc.ca','workforcenow.adp.com')}:continue
         document=host in {'innudev.com','www.twpec.ca','snobelenfarms.com','westmorlandfisheries.ca'} and re.search(r'(?:job|posting|position).*\.pdf$',q.path,re.I)
         ats_path={'tre.tbe.taleo.net':r'/viewRequisition$','fortrade.recruitee.com':r'^/o/[^/]+',
                   'ratehubinc.applytojob.com':r'^/apply/\w+/.+', 'spark-power.breezy.hr':r'^/p/[a-z0-9]+-'}
         posting=host in ats_path and re.search(ats_path[host],q.path)
+        if host in OTHER_PATHS:
+            if not re.match(OTHER_PATHS[host],q.path,re.I):continue
+            posting=True
+        if host in CAREER_PATHS:
+            if not re.fullmatch(urlsplit(url).path.rstrip('/')+r'/[a-zA-Z0-9][^/]+/?',q.path) or 'confidentialite' in q.path:continue
+            posting=True
         if not posting and not document and not re.search(r'/(?:JobDetail|jobs?|vacancies|postings?|emploi)/[^/?]+|[?&]jobid=|/job%20postings/',link,re.I):continue
         if not posting and re.search(r'/(?:page|search|categories|saved-jobs|intro|login|job-alerts)(?:/|$)|/SaveJob|/apply/|_trashed',link,re.I):continue
         title=' '.join(a.stripped_strings)
+        if host in CAREER_PATHS or host in OTHER_PATHS:title=q.path.rstrip('/').split('/')[-1].replace('-',' ')+' '+title
         if host=='www.atb.com':title=a.parent.parent.get_text(' ',strip=True)
         if host=='blackearth.com':title=a.parent.get_text(' ',strip=True)
         if document:title=q.path.split('/')[-1].replace('-',' ').replace('_',' ')
