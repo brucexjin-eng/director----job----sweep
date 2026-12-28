@@ -58,6 +58,17 @@ def roster():
         raise ValueError('invalid employer list')
     for r in read('mappings.csv'):
         ids[r['employer_id']].update(r)
+    # The original mappings and audit remain a reproducible snapshot.
+    if Path('verified_routes.csv').exists():
+        used = set()
+        for ref in read('verified_routes.csv'):
+            eid = ref['employer_id']
+            row = ids[eid]
+            if eid in used or not ref['verified_endpoint'].startswith('https://'):
+                raise ValueError('invalid supplemental route: '+eid)
+            used.add(eid)
+            if row['verified_endpoint'] == ref['previous_endpoint'] and row['adapter'] in ('','manual'):
+                row.update(adapter=ref['adapter'],verified_endpoint=ref['verified_endpoint'])
     return rows
 
 
