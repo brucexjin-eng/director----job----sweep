@@ -168,7 +168,27 @@ def write(name, header, rows):
             w.writerow(["'"+v if isinstance(v,str) and v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
 
 
-def workday_batch(keys):
+def detail_order(ready, rotation=None):
+    ordered=sorted(ready)
+    if rotation is None:
+        return ordered
+    # Reserve every third slot for a rotating large board.
+    small=[entry for entry in ordered if entry[0]<=150]
+    large=[entry for entry in ordered if entry[0]>150]
+    if not large:
+        return small
+    start=rotation%len(large)
+    large=large[start:]+large[:start]
+    result=[]
+    while small or large:
+        result.extend(small[:2])
+        del small[:2]
+        if large:
+            result.append(large.pop(0))
+    return result
+
+
+def workday_batch(keys, rotation=None):
     # Visit each first page before spending the budget on large-board paging.
     results = {}
     ready = []
@@ -186,7 +206,7 @@ def workday_batch(keys):
             results[k]=(state,{},[msg])
             if state=='failed':
                 print(k[1],state,msg,flush=True)
-    for size,k in sorted(ready):
+    for size,k in detail_order(ready,rotation):
         results[k]=scan(k)[1]
     return results
 
