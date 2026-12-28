@@ -82,3 +82,17 @@ class SiteTests(unittest.TestCase):
         jobs=list(boards.listings('smartrecruiters','https://example.org',lambda loc: 'Toronto' in loc))
         self.assertEqual(len(jobs),1)
         self.assertEqual(get.call_count,1)
+
+    @patch('boards.get')
+    def test_category_pages(self,get):
+        base='https://example.org/go/View-All/100/'
+        pages=[f'<span class="paginationLabel">Results {n} – {n} of 2</span>'
+               f'<tr class="data-row"><a class="jobTitle-link" href="/{n}">Trader</a></tr>'
+               for n in (1,2)]
+        nav='<div class="pagination"><a href="/go/View-All/100/1/?sort=desc">2</a></div>'
+        get.side_effect=[pages[0]+nav,pages[1]]
+        self.assertEqual(len(list(boards.listings('successfactors',base))),2)
+        self.assertEqual(get.call_args.args[0],base+'1/?sort=desc')
+        get.side_effect=[pages[0]+nav.replace('href="/','href="https://elsewhere.example/')]
+        with self.assertRaisesRegex(ValueError,'missing next'):
+            list(boards.listings('successfactors',base))
