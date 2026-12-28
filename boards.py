@@ -252,6 +252,9 @@ def listings(kind, url, region=None):
             if not rows or not label:
                 raise ValueError('missing results or pagination')
             start, end, total = map(int, re.findall(r'\d+', label.get_text().replace(',', ''))[:3])
+            # Tile labels report the page size instead of the ending row on some SAP sites.
+            if offset and page.select_one('#tile-search-results-label') and end == len(rows) and end < start:
+                end += offset
             if expected is None:
                 expected = total
             if total!=expected or end>total or start != offset + 1 or end - offset != len(rows):
