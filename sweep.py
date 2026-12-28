@@ -86,6 +86,17 @@ def linked_portals(rows):
         key = boards.board('manual',ref['linked_board'])
         if key[0] != 'manual':
             result[eid] = key
+    if Path('additional_boards.csv').exists():
+        for ref in read('additional_boards.csv'):
+            eid = ref['employer_id']
+            r = by_id.get(eid)
+            if not r or eid in result or r['verified_endpoint'] != ref['source']:
+                continue
+            if boards.board(r['adapter'],r['verified_endpoint'])[0] not in ('manual','adp','cornerstone','dayforce'):
+                continue
+            if ref['endpoint'].startswith('https://') and ref['kind'] in {
+                    'oracle','bamboo','public_html','visible','successfactors','workday','greenhouse_json'}:
+                result[eid] = ref['kind'],ref['endpoint']
     return result
 
 
@@ -121,7 +132,7 @@ def scan(key):
             items[link] = None
             if loc and not target(loc) and not (kind == 'workday' and re.search('locations|remote',loc,re.I)):
                 continue
-            if kind in ('successfactors','workday') and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|financ|procure|sourcing|cash|lending|commodity|commodities|securiti|balance sheet|payments|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
+            if kind in ('successfactors','workday','oracle','visible') and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|financ|procure|sourcing|cash|lending|commodity|commodities|securiti|balance sheet|payments|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
                 continue
             try:
                 if kind == 'workday':
@@ -131,9 +142,17 @@ def scan(key):
                     if 'remote' in loc.lower() and 'Canada' in str(j.get('country')):
                         loc += ' Canada'
                     raw = j.get('startDate') or ''
+                if kind in ('bamboo','oracle'):
+                    from public_lists import description
+                    body,pub=description(kind,url,link,boards.get)
+                    raw=raw or pub
                 if body is None:
+                    if kind=='visible' and ('.myworkdayjobs.com/' in link or '.pdf' in link.lower()):
+                        raise ValueError('review external document or Workday JD separately')
                     page = boards.soup(boards.get(link))
                     node = page.select_one('.jobdescription, [itemprop=description], main, #SITE_PAGES')
+                    if kind in ('public_html','visible') and not node:
+                        node=page.select_one('#job-description, .job-description, .job-posting, .job-details, #job_description, .posting-description, .rich-text-doc, #desktop-content-container, article')
                     if not node:
                         raise ValueError('JD missing')
                     body = node.get_text(' ', strip=True)
