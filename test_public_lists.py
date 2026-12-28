@@ -29,3 +29,15 @@ class ExtraBoards(unittest.TestCase):
             self.assertNotIn(eid,ids)
             ids.add(eid)
             self.assertEqual(links[eid],(r['kind'],r['endpoint']))
+
+    def test_tiles_page_size(self):
+        from unittest.mock import patch
+        import boards
+        def page(x):
+            return (f'<div id="tile-search-results-label">Showing {x} to 1 of 2 Jobs</div>'
+                    f'<li class="job-tile"><a class="jobTitle-link" href="/job/{x}">Trader</a></li>')
+        with patch('boards.get',side_effect=[page(1),page(2)]):
+            self.assertEqual(len(list(boards.listings('successfactors','https://example.org/search/',None))),2)
+        with patch('boards.get',side_effect=[page(1),page(1)]):
+            with self.assertRaises(ValueError):
+                list(boards.listings('successfactors','https://example.org/search/',None))
