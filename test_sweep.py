@@ -60,7 +60,13 @@ class Tests(unittest.TestCase):
                     sweep.run(date(2025,1,d))
                     self.assertEqual(len(sweep.read('out/jobs.csv')),n)
                     self.assertEqual(len(sweep.read('out/coverage.csv')),1549)
+                    self.assertEqual(len(sweep.read('out/older_listed.csv')),2-n)
+                    self.assertEqual(len(sweep.read('out/changes.csv')),2 if d==1 else 0)
                 self.assertEqual(scan.call_count,3)
+                for d,state,size in [(1,'failed',0),(2,'partial',0),(3,'listed',2),(4,'listed',0)]:
+                    scan.side_effect=lambda k:(k,(state,{},[]))
+                    sweep.run(date(2025,2,d))
+                    self.assertEqual(len(sweep.read('out/changes.csv')),size)
             finally:
                 os.chdir(original)
 
