@@ -147,7 +147,7 @@ def scan(key):
                     body,pub=description(kind,url,link,boards.get)
                     raw=raw or pub
                 if body is None:
-                    if kind=='visible' and ('.myworkdayjobs.com/' in link or '.pdf' in link.lower()):
+                    if kind=='visible' and ('.myworkdayjobs.com/' in link or re.search(r'\.(pdf|docx?)(?:$|[?#])',link,re.I)):
                         raise ValueError('review external document or Workday JD separately')
                     page = boards.soup(boards.get(link))
                     node = page.select_one('.jobdescription, [itemprop=description], main, #SITE_PAGES')
