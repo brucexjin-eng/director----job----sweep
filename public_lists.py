@@ -109,6 +109,7 @@ def static_jobs(url,get):
 # These sources expose real posting URLs but do not guarantee that all pages
 # or all jobs are public in the initial response. Never infer removals.
 VISIBLE = {
+    'tre.tbe.taleo.net','fortrade.recruitee.com','ratehubinc.applytojob.com','spark-power.breezy.hr',
     'ats.rippling.com','bloomberg.avature.net','blackearth.com','www.atb.com','innudev.com','www.twpec.ca',
     'www.uni.ca','clients.njoyn.com','careers.benefactgroup.com','jobs.citi.com',
     'jobs.chsinc.com','careers.equinix.com','careers.gerdau.com','search-careers.gm.com',
@@ -124,6 +125,7 @@ def visible(url,get):
     host=urlsplit(url).hostname
     if host not in VISIBLE:raise ValueError('unsupported list template')
     p=boards.soup(get(url))
+    if host=='www.webull.com':url='https://ats.rippling.com/webull/jobs'
     seen=set()
     for a in p.select('a[href]'):
         link=urljoin(url,a['href']).split('#')[0]
@@ -134,8 +136,11 @@ def visible(url,get):
             ('blackearth.com','jobs.dayforcehcm.com'),('www.webull.com','ats.rippling.com'),('www.brookfield.com','brookfield.wd5.myworkdayjobs.com'),
             ('www.fnbc.ca','workforcenow.adp.com')}:continue
         document=host in {'innudev.com','www.twpec.ca','snobelenfarms.com','westmorlandfisheries.ca'} and re.search(r'(?:job|posting|position).*\.pdf$',q.path,re.I)
-        if not document and not re.search(r'/(?:JobDetail|jobs?|vacancies|postings?|emploi)/[^/?]+|[?&]jobid=|/job%20postings/',link,re.I):continue
-        if re.search(r'/(?:page|search|categories|saved-jobs|intro|login|job-alerts)(?:/|$)|/SaveJob|/apply/|_trashed',link,re.I):continue
+        ats_path={'tre.tbe.taleo.net':r'/viewRequisition$','fortrade.recruitee.com':r'^/o/[^/]+',
+                  'ratehubinc.applytojob.com':r'^/apply/\w+/.+', 'spark-power.breezy.hr':r'^/p/[a-z0-9]+-'}
+        posting=host in ats_path and re.search(ats_path[host],q.path)
+        if not posting and not document and not re.search(r'/(?:JobDetail|jobs?|vacancies|postings?|emploi)/[^/?]+|[?&]jobid=|/job%20postings/',link,re.I):continue
+        if not posting and re.search(r'/(?:page|search|categories|saved-jobs|intro|login|job-alerts)(?:/|$)|/SaveJob|/apply/|_trashed',link,re.I):continue
         title=' '.join(a.stripped_strings)
         if host=='www.atb.com':title=a.parent.parent.get_text(' ',strip=True)
         if host=='blackearth.com':title=a.parent.get_text(' ',strip=True)
