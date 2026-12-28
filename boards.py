@@ -128,7 +128,7 @@ def board(kind, url):
     return kind, url
 
 
-def listings(kind, url):
+def listings(kind, url, region=None):
     if kind == 'workable':
         data = json.loads(get(url))
         if not isinstance(data.get('jobs'),list):
@@ -161,6 +161,11 @@ def listings(kind, url):
                 if j['id'] in seen or not re.fullmatch('[a-zA-Z0-9_-]+',j['id']):
                     raise ValueError('invalid or repeated posting')
                 seen.add(j['id'])
+                place = j.get('location') or {}
+                label = place.get('fullLocation') or ''
+                if region and label and place.get('city') and not place.get('remote') and not region(label):
+                    yield url+'/'+j['id'],j['name'],label,None,j.get('releasedDate') or ''
+                    continue
                 post=json.loads(get(url+'/'+j['id']))
                 sections=post['jobAd']['sections']
                 body=plain(' '.join(v.get('text') or '' for v in sections.values() if isinstance(v,dict)))
