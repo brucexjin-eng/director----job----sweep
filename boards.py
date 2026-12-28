@@ -209,14 +209,18 @@ def listings(kind, url, region=None):
     elif kind == 'successfactors':
         offset = 0
         seen = set()
+        page_url = url
+        expected = None
         while True:
-            page = soup(get(url if not offset else url + '?q=&startrow=' + str(offset)))
+            page = soup(get(page_url))
             label = page.select_one('.paginationLabel')
             rows = page.select('tr.data-row')
             if not rows or not label:
                 raise ValueError('missing results or pagination')
             start, end, total = map(int, re.findall(r'\d+', label.get_text().replace(',', ''))[:3])
-            if start != offset + 1 or end - offset != len(rows):
+            if expected is None:
+                expected = total
+            if total!=expected or end>total or start != offset + 1 or end - offset != len(rows):
                 raise ValueError('pagination mismatch')
             for row in rows:
                 a = row.select_one('a.jobTitle-link')
@@ -230,6 +234,17 @@ def listings(kind, url, region=None):
             if end >= total:
                 break
             offset = end
+            if '/go/' in urlsplit(url).path:
+                target_path = urlsplit(url).path.rstrip('/') + '/' + str(offset)
+                pages = [urljoin(url,a['href']) for a in page.select('.pagination a[href]')]
+                page_url = next((link for link in pages
+                                 if urlsplit(link).path.rstrip('/') == target_path
+                                 and urlsplit(link).netloc == urlsplit(url).netloc
+                                 and urlsplit(link).scheme == 'https'), None)
+                if not page_url:
+                    raise ValueError('missing next page link')
+            else:
+                page_url = url + '?q=&startrow=' + str(offset)
     elif kind == 'html':
         page = soup(get(url))
         links = {urljoin(url, a['href']) for a in page.select('a[href]') if
