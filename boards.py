@@ -15,6 +15,16 @@ _blocked = set()
 _workday_gate = threading.Lock()
 _next_allowed = 0.0
 _rate_events = 0
+_consecutive_limits = 0
+_workday_calls = 0
+_workday_cache = {}
+
+
+def workday_metrics():
+    return dict(requests=_workday_calls, limited=_rate_events,
+                paused=_consecutive_limits >= 2,
+                retry_after_seconds=int(max(0,_next_allowed-time.monotonic())+0.99) if _rate_events else 0)
+
 
 
 def pace_workday():
@@ -30,10 +40,11 @@ def pace_workday():
 
 
 def cool_down(seconds):
-    global _next_allowed, _rate_events
+    global _next_allowed, _rate_events, _consecutive_limits
     with _workday_gate:
         _rate_events += 1
-        _next_allowed = max(_next_allowed, time.monotonic() + max(seconds, min(600, 60 * 2 ** min(4, _rate_events-1))))
+        _consecutive_limits += 1
+        _next_allowed = max(_next_allowed, time.monotonic() + max(seconds, min(600, 60 * 2 ** min(4, _consecutive_limits-1))))
 _deadline = None
 
 
@@ -56,13 +67,18 @@ def delay(value):
 
 
 def get(url, payload=None):
+    global _consecutive_limits
     check_budget()
     if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
         with _workday_lock:
+            if _consecutive_limits >= 2:
+                raise TimeoutError('Workday cooldown exceeds run policy after consecutive HTTP 429')
             if urlsplit(url).netloc in _blocked:
                 raise RuntimeError('Workday paused after repeated HTTP 429')
             try:
-                return request(url, payload, 1.2)
+                result = request(url, payload, 1.2)
+                _consecutive_limits = 0
+                return result
             except HTTPError as e:
                 if e.code == 429:
                     _blocked.add(urlsplit(url).netloc)
@@ -71,18 +87,24 @@ def get(url, payload=None):
 
 
 def request(url, payload, interval):
+    global _workday_calls
     for attempt in range(3):
         try:
             check_budget()
             if urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
                 pace_workday()
+                _workday_calls += 1
             else:
                 time.sleep(interval)
             with urlopen(Request(url, data=json.dumps(payload).encode() if payload else None, headers={"Content-Type":"application/json"} | {'User-Agent': 'PublicJobSweep/1.0'}), timeout=18) as r:
                 return r.read().decode('utf8', 'replace')
         except HTTPError as e:
             if e.code == 429 and urlsplit(url).netloc.endswith('.myworkdayjobs.com'):
-                cool_down(delay(e.headers.get('Retry-After', '60')))
+                try:
+                    seconds = delay(e.headers.get('Retry-After', '60'))
+                except (ValueError,TypeError,OverflowError):
+                    seconds = 60
+                cool_down(seconds)
                 raise
             if e.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
                 raise
@@ -264,6 +286,33 @@ def cxs(url):
 
 
 def workday(url):
+    # Cache only successful first pages in this run. No cross-day snapshots reused.
+    if url in _workday_cache:
+        data,facets = _workday_cache.pop(url)
+    else:
+        data,facets = first_page(url)
+    seen = set()
+    total = data['total']
+    if type(total) is not int or total < 0:
+        raise ValueError('invalid Workday total')
+    while True:
+        posts = data['jobPostings']
+        if not isinstance(posts,list) or len(posts)+len(seen)>total:
+            raise ValueError('Workday count mismatch')
+        if total and not posts:
+            raise ValueError('short Workday page')
+        for j in posts:
+            path = j['externalPath']
+            if path in seen:
+                raise ValueError('Workday page shifted')
+            seen.add(path)
+            yield url+path, j['title'], j.get('locationsText') or '', None, ''
+        if len(seen)==total:
+            return
+        data=json.loads(get(cxs(url)+'/jobs',dict(appliedFacets=facets,limit=20,offset=len(seen),searchText='')))
+
+
+def first_page(url):
     tenant = urlsplit(url).netloc.split('.')[0]
     field = {'td':'locationCountry','cibc':'Country','bmo':'Country'}.get(tenant,'Location_Country')
     facets = {} if tenant == 'rbc' else {field:['a30a87ed25634629aa6c3958aa2b91ea']}
@@ -281,17 +330,4 @@ def workday(url):
         if total is None and facets and data.get('total') == 0 and data.get('jobPostings') == []:
             facets = {}
             continue
-        if total is None:
-            total = data['total']
-            if type(total) is not int or total < 0:
-                raise ValueError('invalid Workday total')
-        if not isinstance(data['jobPostings'], list) or len(seen)+len(data['jobPostings']) > total:
-            raise ValueError('Workday count mismatch')
-        if total and not data['jobPostings']:
-            raise ValueError('short Workday page')
-        for j in data['jobPostings']:
-            path = j['externalPath']
-            if path in seen:
-                raise ValueError('Workday page shifted')
-            seen.add(path)
-            yield url+path, j['title'], j.get('locationsText') or '', None, ''
+        return data,facets
