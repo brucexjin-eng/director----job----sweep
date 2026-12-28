@@ -57,7 +57,7 @@ def parse(base,html):
         if ATS.search(u.hostname): ats.add(url)
         if re.search(r'/(?:jobs?|positions?|postings?)/[^/?]+',u.path,re.I) and label:
             jobs.add((label[:180],url))
-        elif re.search('careers?|join us|join our team|emplois?|vacanc|job openings|view.*jobs|open positions|opportunit|search.*jobs|apply now|postes disponibles|offres d.emploi|/search/|/jobs/?$',label+' '+u.path,re.I):
+        elif re.search('careers?|join us|join our team|emplois?|vacanc|job openings|view.*jobs|open positions|job opportunit|employment opportunit|search.*jobs|apply now|postes disponibles|offres d.emploi|/search/jobs|/jobs/?$',label+' '+u.path,re.I):
             links.add(url)
     state='job_links' if jobs else 'ats_link' if ats else 'navigation' if links else 'contact' if contacts else 'page_only'
     return [state,title[:160],*[' | '.join(sorted(x)[:15]) for x in (ats,links,contacts)],len(jobs),json.dumps(sorted(jobs),ensure_ascii=False)]
