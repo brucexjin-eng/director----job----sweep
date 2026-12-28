@@ -96,3 +96,16 @@ class SiteTests(unittest.TestCase):
         get.side_effect=[pages[0]+nav.replace('href="/','href="https://elsewhere.example/')]
         with self.assertRaisesRegex(ValueError,'missing next'):
             list(boards.listings('successfactors',base))
+
+    def test_deferral_is_not_network_failure(self):
+        import sweep
+        key=('workday','https://example.wd1.myworkdayjobs.com/Jobs')
+        with patch('boards.listings',side_effect=TimeoutError('Workday cooldown exceeds remaining run budget')):
+            self.assertEqual(sweep.scan(key)[1][0],'deferred')
+        with patch('boards.listings',side_effect=TimeoutError('socket timed out')):
+            self.assertEqual(sweep.scan(key)[1][0],'failed')
+        def interrupted(*args):
+            yield 'https://example.org/job','Trader','London UK',None,''
+            raise TimeoutError('Run budget exhausted; retain for retry')
+        with patch('boards.listings',interrupted):
+            self.assertEqual(sweep.scan(key)[1][0],'partial')
