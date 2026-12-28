@@ -168,6 +168,29 @@ def write(name, header, rows):
             w.writerow(["'"+v if isinstance(v,str) and v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
 
 
+def workday_batch(keys):
+    # Visit each first page before spending the budget on large-board paging.
+    results = {}
+    ready = []
+    for k in keys:
+        try:
+            page,facets=boards.first_page(k[1])
+            size=page['total']
+            if type(size) is not int or size<0:
+                raise ValueError('invalid Workday total')
+            boards._workday_cache[k[1]]=(page,facets)
+            ready.append((size,k))
+        except Exception as exc:
+            msg=str(exc)
+            state='deferred' if msg.startswith(('Run budget exhausted','Workday cooldown exceeds')) else 'failed'
+            results[k]=(state,{},[msg])
+            if state=='failed':
+                print(k[1],state,msg,flush=True)
+    for size,k in sorted(ready):
+        results[k]=scan(k)[1]
+    return results
+
+
 def run(today):
     Path('out').mkdir(exist_ok=True)
     rows = roster()
@@ -196,9 +219,18 @@ def run(today):
         last_try = dict(db.execute("SELECT endpoint,MAX(day) FROM snapshots WHERE state NOT IN ('deferred','manual_required','unsupported') GROUP BY endpoint"))
         order = sorted(groups, key=lambda k: (last_try.get(k[1], ''), last_ok.get(k[1], ''), k[0]=='workday'))
         # Workday has a shared cooldown. Keep other providers moving.
-        with ThreadPoolExecutor(5) as pool, ThreadPoolExecutor(3) as wd:
-            futures = [(wd if k[0]=='workday' else pool).submit(scan,k) for k in order]
-            results = dict(f.result() for f in futures)
+        db.execute('CREATE TABLE IF NOT EXISTS cooldown(provider TEXT PRIMARY KEY, until_epoch REAL)')
+        pause=db.execute("SELECT until_epoch FROM cooldown WHERE provider='workday'").fetchone()
+        if pause and pause[0]>boards.time.time():
+            boards._next_allowed=max(boards._next_allowed,boards.time.monotonic()+pause[0]-boards.time.time())
+        with ThreadPoolExecutor(5) as pool:
+            futures = [pool.submit(scan,k) for k in order if k[0]!='workday']
+            results = workday_batch([k for k in order if k[0]=='workday'])
+            results.update(dict(f.result() for f in futures))
+        metrics=boards.workday_metrics()
+        if metrics['limited']:
+            db.execute("REPLACE INTO cooldown VALUES('workday',?)",(boards.time.time()+metrics['retry_after_seconds'],))
+        print('Workday requests',metrics,flush=True)
         routes = {r['employer_id']:k for k,group in groups.items() for r in group}
         older, changes = {}, []
         db.execute("CREATE TABLE IF NOT EXISTS last_complete(endpoint TEXT PRIMARY KEY, day TEXT, urls TEXT)")
@@ -270,7 +302,7 @@ def run(today):
         stats = Counter(row[6] for row in report)
         summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review), manual_queue=len(pending))
         stats_by_board = Counter(result[0] for result in results.values())
-        summary.update(older_listed=len(older),change_events=len(changes),unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
+        summary.update(workday=metrics,older_listed=len(older),change_events=len(changes),unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
         write('board_audit','adapter endpoint status employer_count listings errors',
               [[k[0],k[1],v[0],len(groups[k]),len(v[1]),len(v[2])] for k,v in results.items()])
         Path('out/summary.json').write_text(json.dumps(summary,indent=2))
