@@ -110,7 +110,7 @@ def scan(key):
             items[link] = None
             if loc and not target(loc) and not (kind == 'workday' and re.search('locations|remote',loc,re.I)):
                 continue
-            if kind in ('successfactors','workday') and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|finance|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
+            if kind in ('successfactors','workday') and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|financ|procure|sourcing|cash|lending|commodity|commodities|securiti|balance sheet|payments|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
                 continue
             try:
                 if kind == 'workday':
@@ -179,12 +179,24 @@ def run(today):
         # Avoid spending the whole run on the same large boards each day.
         last_ok = dict(db.execute("SELECT endpoint, MAX(day) FROM snapshots WHERE state='listed' GROUP BY endpoint"))
         order = sorted(groups, key=lambda k: (last_ok.get(k[1], ''), k[0] == 'workday'))
-        with ThreadPoolExecutor(6) as pool:
-            results = dict(pool.map(scan, order))
+        # Workday has a shared cooldown. Keep other providers moving.
+        with ThreadPoolExecutor(5) as pool, ThreadPoolExecutor(3) as wd:
+            futures = [(wd if k[0]=='workday' else pool).submit(scan,k) for k in order]
+            results = dict(f.result() for f in futures)
+        routes = {r['employer_id']:k for k,group in groups.items() for r in group}
+        older, changes = {}, []
+        db.execute("CREATE TABLE IF NOT EXISTS last_complete(endpoint TEXT PRIMARY KEY, day TEXT, urls TEXT)")
+        db.execute("CREATE TABLE IF NOT EXISTS candidate_history(url TEXT PRIMARY KEY, details TEXT, day TEXT)")
         audit, jobs = {}, {}
         for key, members in groups.items():
             state, items, errors = results[key]
             db.execute('REPLACE INTO snapshots VALUES(?,?,?,?)',(now,key[1],state,json.dumps(list(items))))
+            if state == 'listed':
+                prev = db.execute('SELECT urls FROM last_complete WHERE endpoint=?',(key[1],)).fetchone()
+                if prev:
+                    for gone in sorted(set(json.loads(prev[0])) - items.keys()):
+                        changes.append([now,'not_listed_on_board',key[1],gone])
+                db.execute('REPLACE INTO last_complete VALUES(?,?,?)',(key[1],now,json.dumps(list(items))))
             count = 0
             for link, item in items.items():
                 db.execute('INSERT INTO seen VALUES(?,?,?) ON CONFLICT(url) DO UPDATE SET last_day=excluded.last_day',(link,now,now))
@@ -192,9 +204,15 @@ def run(today):
                     continue
                 title, loc, posted, proof = item
                 first = db.execute('SELECT first_day FROM seen WHERE url=?',(link,)).fetchone()[0]
-                if cutoff <= (posted or first) <= now:
-                    count += int(qualified(title, proof))
-                    job = jobs.setdefault(link,[set(),set(),title,loc,posted or first,'posted' if posted else 'first_seen',proof,link])
+                details = json.dumps(item,ensure_ascii=False)
+                old = db.execute('SELECT details FROM candidate_history WHERE url=?',(link,)).fetchone()
+                if not old or old[0] != details:
+                    changes.append([now,'first_candidate' if not old else 'candidate_fields_changed',key[1],link])
+                db.execute('REPLACE INTO candidate_history VALUES(?,?,?)',(link,details,now))
+                recent = cutoff <= (posted or first) <= now
+                if recent or ((posted or first)<cutoff and qualified(title,proof)):
+                    count += int(recent and qualified(title, proof))
+                    job = (jobs if recent else older).setdefault(link,[set(),set(),title,loc,posted or first,'posted' if posted else 'first_seen',proof,link])
                     for r in members:
                         job[0].add(r['employer_id'])
                         job[1].add(r['employer_name'])
@@ -202,8 +220,12 @@ def run(today):
                 audit[r['employer_id']] = [state,len(members),len(items),count,len(errors),' | '.join(errors[:3])]
         db.execute('DELETE FROM seen WHERE last_day < ?', (cutoff,))
         report = [[r[k] for k in 'employer_id employer_name category directory_source adapter verified_endpoint'.split()] +
-                  audit.get(r['employer_id'],['unmapped',0,0,0,0,'']) for r in rows]
-        write('coverage','employer_id employer_name category directory_source adapter endpoint status board_members listings matches errors sample_error',report)
+                  audit.get(r['employer_id'],['unmapped',0,0,0,0,'']) +
+                  list(routes.get(r['employer_id'], ('',''))) for r in rows]
+        write('coverage','employer_id employer_name category directory_source adapter endpoint status board_members listings matches errors sample_error effective_adapter effective_endpoint',report)
+        write('changes','day event board url',changes)
+        write('older_listed','board_employer_ids board_names title location date basis evidence official_jd',
+              [[' | '.join(sorted(ids)), ' | '.join(sorted(names)), *rest] for ids,names,*rest in older.values()])
         selected = []
         review = []
         for ids,names,*rest in sorted(jobs.values(),key=lambda j:j[4],reverse=True):
@@ -231,7 +253,7 @@ def run(today):
         stats = Counter(row[6] for row in report)
         summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review), manual_queue=len(pending))
         stats_by_board = Counter(result[0] for result in results.values())
-        summary.update(unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
+        summary.update(older_listed=len(older),change_events=len(changes),unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
         write('board_audit','adapter endpoint status employer_count listings errors',
               [[k[0],k[1],v[0],len(groups[k]),len(v[1]),len(v[2])] for k,v in results.items()])
         Path('out/summary.json').write_text(json.dumps(summary,indent=2))
