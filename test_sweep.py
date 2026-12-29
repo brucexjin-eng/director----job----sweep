@@ -45,26 +45,38 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(list(boards.listings('successfactors','https://example.org/'))),2)
         self.assertIn('startrow=1',get.call_args.args[0])
 
+    @patch('boards.listings')
+    def test_probe_limit(self, listings):
+        def records():
+            for i in range(101):
+                yield str(i),'Trader','Toronto','Execute trades','2025-01-01'
+        listings.side_effect=lambda *args:records()
+        key=('lever','https://example.org')
+        state,items,_=sweep.scan(key)[1]
+        self.assertEqual((state,len(items)),('partial',100))
+        self.assertEqual(len(sweep.scan(key,date(2025,1,30))[1][1]),101)
+        self.assertFalse(sweep.in_window('2025-01-31',date(2025,1,30)))
+
     @patch('sweep.scan')
     def test_snapshot(self, scan):
         original = os.getcwd()
         rows = sweep.roster()
         for i,r in enumerate(rows):
             r.update(adapter='lever',verified_endpoint='https://example.org' if i<2 else '')
-        scan.side_effect = lambda k:(k,('listed',{'https://example.org/a':['Trader','Toronto','','Execute trades'],
+        scan.side_effect = lambda k,*args:(k,('listed',{'https://example.org/a':['Trader','Toronto','','Execute trades'],
                                                 'https://example.org/b':['Trader','Toronto','2025-01-01','Execute trades']},[]))
         with tempfile.TemporaryDirectory() as tmp, patch('sweep.roster',return_value=rows):
             try:
                 os.chdir(tmp)
-                for d,n in [(1,2),(30,2),(31,0)]:
+                for d,n in [(1,1),(30,1),(31,0)]:
                     sweep.run(date(2025,1,d))
                     self.assertEqual(len(sweep.read('out/jobs.csv')),n)
                     self.assertEqual(len(sweep.read('out/coverage.csv')),1549)
-                    self.assertEqual(len(sweep.read('out/older_listed.csv')),2-n)
-                    self.assertEqual(len(sweep.read('out/changes.csv')),2 if d==1 else 0)
+                    self.assertEqual(len(sweep.read('out/older_listed.csv')),0)
+                    self.assertEqual(len(sweep.read('out/changes.csv')),1 if d==1 else 0)
                 self.assertEqual(scan.call_count,3)
                 for d,state,size in [(1,'failed',0),(2,'partial',0),(3,'listed',2),(4,'listed',0)]:
-                    scan.side_effect=lambda k:(k,(state,{},[]))
+                    scan.side_effect=lambda k,*args:(k,(state,{},[]))
                     sweep.run(date(2025,2,d))
                     self.assertEqual(len(sweep.read('out/changes.csv')),size)
             finally:
