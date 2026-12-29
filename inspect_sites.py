@@ -75,7 +75,7 @@ def check(url):
         return [now,final,*parse(final,body),'']
     except Exception as e:
         return [now,final,'failed','','','','',0,'[]',str(e)[:250]]
-def run():
+def run(cache=None):
     from sweep import roster,write,read as csvread
     audit = Path('audit/all.csv')
     homes = {r['employer_id']:r['website'] for r in csvread(audit)
@@ -93,10 +93,16 @@ def run():
             groups[leads[r['employer_id']]].append((r,'unverified_website'))
     Path('out').mkdir(exist_ok=True)
     rows=[]
+    def lookup(url):
+        return cache[url] if cache and url in cache else check(url)
     with ThreadPoolExecutor(12) as pool:
-        for url,result in zip(groups,pool.map(check,groups)):
+        for url,result in zip(groups,pool.map(lookup,groups)):
             for r,source in groups[url]:
                 rows.append([r['employer_id'],r['employer_name'],url,source,*result])
             if len(rows)%25==0: print(len(rows),flush=True)
     write('site_checks','employer_id name endpoint source checked_utc final_url status title ats_links navigation contacts job_links_count job_links error',rows)
-if __name__=='__main__': run()
+if __name__=='__main__':
+    import manual_review
+    cache={}
+    manual_review.run(cache=cache)
+    run(cache)
