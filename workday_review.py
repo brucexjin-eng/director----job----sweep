@@ -36,7 +36,7 @@ def run(coverage=None,minutes=39):
     Path('out').mkdir(exist_ok=True)
     boards.start_budget(minutes*60)
     print(today,len(groups),sum(map(len,groups.values())),flush=True)
-    results = workday_batch(sorted(groups),rotation=datetime.now(TZ).date().toordinal())
+    results = workday_batch(sorted(groups),rotation=datetime.now(TZ).date().toordinal(),today=datetime.now(TZ).date())
     audit, matches = [], []
     for key,(state,items,errors) in results.items():
         for eid in groups[key]:
