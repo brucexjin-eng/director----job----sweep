@@ -121,15 +121,28 @@ def deadline_warning(body, posted, today):
     return ''
 
 
-def scan(key):
+def in_window(posted, today):
+    return bool(posted and (today-timedelta(days=29)).isoformat() <= posted <= today.isoformat())
+
+
+def scan(key, today=None):
+    # Standalone probes sample one board. Scheduled runs pass their Toronto date.
+    from itertools import islice
     kind, url = key
     if kind == 'manual':
         return key, ('manual_required', {}, [])
     items, errors = {}, []
-    checked = 0
+    checked = sampled = 0
     try:
-        for link, title, loc, body, raw in boards.listings(kind, url, target):
+        feed = boards.listings(kind, url, target)
+        if today is None:
+            feed = islice(feed, 100)
+        sampled = 0
+        for link, title, loc, body, raw in feed:
+            sampled += 1
             items[link] = None
+            if today and day(raw) and not in_window(day(raw), today):
+                continue
             if loc and not target(loc) and not (kind == 'workday' and re.search('locations|remote',loc,re.I)):
                 continue
             if kind in ('successfactors','workday','oracle','visible') and not re.search(r'trad|treasur|liquid|fund|pric|originat|capital|commercial|deal|market|credit|financ|procure|sourcing|cash|lending|commodity|commodities|securiti|balance sheet|payments|investment|portfolio|hedg|risk|quant|structur|ALM', title, re.I):
@@ -160,6 +173,8 @@ def scan(key):
                         loc = body[:450]
                 if not body.strip():
                     raise ValueError('empty description')
+                if today and not in_window(day(raw), today):
+                    continue
                 checked += 1
                 if target(loc):
                     proof = evidence(title, body)
@@ -170,6 +185,8 @@ def scan(key):
                 errors.append(f'{link} {e}')
     except Exception as e:
         errors.append(str(e))
+    if today is None and sampled == 100:
+        errors.append('100-record test sample')
     state = ('partial' if items else 'failed') if errors else 'listed'
     if not items and any(e.startswith(('Run budget exhausted','Workday cooldown exceeds')) for e in errors):
         state = 'deferred'
@@ -207,7 +224,7 @@ def detail_order(ready, rotation=None):
     return result
 
 
-def workday_batch(keys, rotation=None):
+def workday_batch(keys, rotation=None, today=None):
     # Visit each first page before spending the budget on large-board paging.
     results = {}
     ready = []
@@ -226,7 +243,7 @@ def workday_batch(keys, rotation=None):
             if state=='failed':
                 print(k[1],state,msg,flush=True)
     for size,k in detail_order(ready,rotation):
-        results[k]=scan(k)[1]
+        results[k]=scan(k,today)[1]
     return results
 
 
@@ -263,8 +280,8 @@ def run(today):
         if pause and pause[0]>boards.time.time():
             boards._next_allowed=max(boards._next_allowed,boards.time.monotonic()+pause[0]-boards.time.time())
         with ThreadPoolExecutor(5) as pool:
-            futures = [pool.submit(scan,k) for k in order if k[0]!='workday']
-            results = workday_batch([k for k in order if k[0]=='workday'])
+            futures = [pool.submit(scan,k,today) for k in order if k[0]!='workday']
+            results = workday_batch([k for k in order if k[0]=='workday'],today=today)
             results.update(dict(f.result() for f in futures))
         metrics=boards.workday_metrics()
         if metrics['limited']:
@@ -290,19 +307,18 @@ def run(today):
                 if not item:
                     continue
                 title, loc, posted, proof = item
-                first = db.execute('SELECT first_day FROM seen WHERE url=?',(link,)).fetchone()[0]
+                if not in_window(posted,today):
+                    continue
                 details = json.dumps(item,ensure_ascii=False)
                 old = db.execute('SELECT details FROM candidate_history WHERE url=?',(link,)).fetchone()
                 if not old or old[0] != details:
                     changes.append([now,'first_candidate' if not old else 'candidate_fields_changed',key[1],link])
                 db.execute('REPLACE INTO candidate_history VALUES(?,?,?)',(link,details,now))
-                recent = cutoff <= (posted or first) <= now
-                if recent or ((posted or first)<cutoff and qualified(title,proof)):
-                    count += int(recent and qualified(title, proof))
-                    job = (jobs if recent else older).setdefault(link,[set(),set(),title,loc,posted or first,'posted' if posted else 'first_seen',proof,link])
-                    for r in members:
-                        job[0].add(r['employer_id'])
-                        job[1].add(r['employer_name'])
+                count += int(qualified(title, proof))
+                job = jobs.setdefault(link,[set(),set(),title,loc,posted,'posted',proof,link])
+                for r in members:
+                    job[0].add(r['employer_id'])
+                    job[1].add(r['employer_name'])
             for r in members:
                 audit[r['employer_id']] = [state,len(members),len(items),count,len(errors),' | '.join(errors[:3])]
         db.execute('DELETE FROM seen WHERE last_day < ?', (cutoff,))
