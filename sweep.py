@@ -272,7 +272,7 @@ def run(today):
         last_ok = dict(db.execute("SELECT endpoint, MAX(day) FROM snapshots WHERE state='listed' GROUP BY endpoint"))
         # Count only attempts, never pure budget deferrals. A denied board
         # should not consume the first slot again every morning.
-        last_try = dict(db.execute("SELECT endpoint,MAX(day) FROM snapshots WHERE state NOT IN ('deferred','manual_required','unsupported') GROUP BY endpoint"))
+        last_try = dict(db.execute("SELECT endpoint,MAX(day) FROM snapshots WHERE state NOT IN ('deferred','manual_required','unsupported','scheduled_skip') GROUP BY endpoint"))
         order = sorted(groups, key=lambda k: (last_try.get(k[1], ''), last_ok.get(k[1], ''), k[0]=='workday'))
         # Workday has a shared cooldown. Keep other providers moving.
         db.execute('CREATE TABLE IF NOT EXISTS cooldown(provider TEXT PRIMARY KEY, until_epoch REAL)')
@@ -281,7 +281,9 @@ def run(today):
             boards._next_allowed=max(boards._next_allowed,boards.time.monotonic()+pause[0]-boards.time.time())
         with ThreadPoolExecutor(5) as pool:
             futures = [pool.submit(scan,k,today) for k in order if k[0]!='workday']
-            results = workday_batch([k for k in order if k[0]=='workday'],today=today)
+            workday_keys = [k for k in order if k[0]=='workday']
+            workday_due = (today - datetime(2026,12,31).date()).days % 3 == 0
+            results = workday_batch(workday_keys,today=today) if workday_due else {k: ('scheduled_skip', {}, ['Workday runs every third Toronto calendar day']) for k in workday_keys}
             results.update(dict(f.result() for f in futures))
         metrics=boards.workday_metrics()
         if metrics['limited']:
@@ -344,7 +346,8 @@ def run(today):
             'unsupported': 'Inspect official ATS with manual web review; develop adapter when permitted',
             'failed': 'Retry permitted access or manually inspect official website; do not infer no vacancies',
             'deferred': 'Budget or cooldown prevented listing. Prioritize next run; no vacancy inference',
-            'partial': 'Finish missing pages and relevant JD review manually'
+            'partial': 'Finish missing pages and relevant JD review manually',
+            'scheduled_skip': 'Workday scheduled off-day; do not retry or infer no vacancies'
         }
         pending = []
         for r in rows:
@@ -357,7 +360,7 @@ def run(today):
         stats = Counter(row[6] for row in report)
         summary = dict(day=now, employers=len(rows), statuses=stats, listed_pct=round(stats['listed']*100/len(rows),3), jobs=len(selected), review=len(review), manual_queue=len(pending))
         stats_by_board = Counter(result[0] for result in results.values())
-        summary.update(workday=metrics,older_listed=len(older),change_events=len(changes),unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
+        summary.update(workday_due=workday_due,workday=metrics,older_listed=len(older),change_events=len(changes),unique_board_statuses=dict(stats_by_board), unique_candidates=len(jobs))
         write('board_audit','adapter endpoint status employer_count listings errors',
               [[k[0],k[1],v[0],len(groups[k]),len(v[1]),len(v[2])] for k,v in results.items()])
         Path('out/summary.json').write_text(json.dumps(summary,indent=2))
